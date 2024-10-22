@@ -1,0 +1,37 @@
+scalar Upload
+
+extend type Query {
+  admin: AdminLoginResponse!
+}
+
+extend type Mutation {
+  adminLogin(input: AdminLoginInput!): AdminLoginResponse!
+  adminEditProfile(input: EditAdminProfileSignupInput!): Response!
+  adminForgotPassword(input: ForgotPasswordRequestInput!): Response!
+  adminVerifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  adminResetPassword(input: ResetPasswordRequestInput!): Response!
+  adminChangePassword(input: ChangePasswordRequestInput!): Response!
+}
+
+input EditAdminProfileSignupInput {
+  fistName: String!
+  lastName: String!
+  newPhoto: Upload
+  oldPhoto: String!
+}
+
+input AdminLoginInput {
+  email: String!
+  password: String!
+}
+
+type AdminLoginResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  photo: String!
+  token: String!
+}

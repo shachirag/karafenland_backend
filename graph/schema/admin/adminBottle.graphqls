@@ -1,0 +1,36 @@
+extend type Mutation {
+  addBottle(input: BottleRequestInput!): Response!
+  editBottle(bottleId: ID!, input: EditBottleRequestInput!): Response!
+}
+
+input EditBottleRequestInput {
+  name: String!
+  price: Float!
+  quantity: Int!
+}
+
+input BottleRequestInput {
+  name: String!
+  price: Float!
+  quantity: Int!
+}
+
+extend type Query {
+  getBottle(id: String!): Bottle!
+  getAllBottles(search: String): [Bottles!]!
+  deleteBottle(bottleId: ID!): Response!
+}
+
+type Bottle {
+  id: ID!
+  name: String!
+  price: Float!
+  quantity: Int!
+}
+
+type Bottles {
+  id: ID!
+  name: String!
+  price: Float!
+  quantity: Int!
+}

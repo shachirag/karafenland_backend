@@ -1,0 +1,23 @@
+extend type Query {
+  bottlesAndDrinks: BottlesAndDrinks!
+}
+
+type BottlesAndDrinks {
+  bottles: [BottlesListing!]!
+  drinks: [DrinksListing!]!
+}
+
+type BottlesListing {
+  id: ID!
+  name: String!
+  price: Float!
+  quantity: Int!
+}
+
+type DrinksListing {
+  id: ID!
+  name: String!
+  price: Float!
+  description: String!
+  photo: String!
+}

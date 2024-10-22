@@ -1,0 +1,9 @@
+extend type Query {
+  getDashboardData: GetDashboardData!
+}
+
+type GetDashboardData {
+  totalRevenue: Float!
+  totalDrinks: Int!
+  totalBottles: Int!
+}

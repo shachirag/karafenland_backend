@@ -1,0 +1,44 @@
+extend type Mutation {
+  addEmployee(input: EmployeeRequestInput!): Response!
+  editEmployee(employeeId: ID!, input: EditEmployeeRequestInput!): Response!
+}
+
+input EditEmployeeRequestInput {
+  firstName: String!
+  lastName: String!
+  counterAssigned: String!
+  newPhoto: Upload
+  oldPhoto: String!
+}
+
+input EmployeeRequestInput {
+  firstName: String!
+  lastName: String!
+  counterAssigned: String!
+  email: String!
+  photo: Upload
+}
+
+extend type Query {
+  getEmployee(id: String!): Employee!
+  getAllEmployees(search: String): [Employees!]!
+  deleteEmployee(employeeId: ID!): Response!
+}
+
+type Employee {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  counterAssigned: String!
+  email: String!
+  photo: String!
+}
+
+type Employees {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  counterAssigned: String!
+  email: String!
+  photo: String!
+}

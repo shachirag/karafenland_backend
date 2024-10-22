@@ -1,0 +1,41 @@
+extend type Mutation {
+  addDrink(input: DrinkRequestInput!): Response!
+  editDrink(drinkId: ID!, input: EditDrinkRequestInput!): Response!
+}
+
+input EditDrinkRequestInput {
+  name: String!
+  price: Float!
+  description: String!
+  newPhoto: Upload
+  oldPhoto: String!
+}
+
+input DrinkRequestInput {
+  name: String!
+  price: Float!
+  description: String!
+  photo: Upload
+}
+
+extend type Query {
+  getDrink(id: String!): Drink!
+  getAllDrinks(search: String): [Drinks!]!
+  deleteDrink(drinkId: ID!): Response!
+}
+
+type Drink {
+  id: ID!
+  name: String!
+  price: Float!
+  description: String!
+  photo: String!
+}
+
+type Drinks {
+  id: ID!
+  name: String!
+  price: Float!
+  description: String!
+  photo: String!
+}

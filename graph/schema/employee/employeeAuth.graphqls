@@ -1,0 +1,66 @@
+type Query {
+  employee: EmployeeLoginResponse!
+}
+
+type Mutation {
+  employeeLogin(input: EmployeeLoginInput!): EmployeeLoginResponse!
+  employeeEditProfile(input: EditEmployeeProfileSignupInput!): Response!
+  employeeForgotPassword(input: ForgotPasswordRequestInput!): Response!
+  employeeVerifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  employeeResetPassword(input: ResetPasswordRequestInput!): Response!
+  employeeChangePassword(input: ChangePasswordRequestInput!): Response!
+  resendOtp(input: ResendOtpRequestInput!): Response!
+}
+
+input EditEmployeeProfileSignupInput {
+  fistName: String!
+  lastName: String!
+  newCurrentPhoto: Upload
+  oldCurrentPhoto: String!
+}
+
+input ForgotPasswordRequestInput {
+  email: String!
+}
+
+input VerifyOtpForResetPasswordRequestInput {
+  email: String!
+  otp: String!
+}
+
+input ResetPasswordRequestInput {
+  email: String!
+  newPassword: String!
+  confirmPassword: String!
+}
+
+input ChangePasswordRequestInput {
+  currentPassword: String!
+  newPassword: String!
+  confirmPassword: String!
+}
+
+input ResendOtpRequestInput {
+  email: String!
+}
+
+input EmployeeLoginInput {
+  email: String!
+  password: String!
+}
+
+type EmployeeLoginResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  counterAssigned: String!
+  photo: String!
+  token: String!
+}
+
+type Response {
+  message: String!
+}
