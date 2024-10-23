@@ -120,18 +120,18 @@ type EditEmployeeProfileSignupInput struct {
 type EditEmployeeRequestInput struct {
 	FirstName       string          `json:"firstName"`
 	LastName        string          `json:"lastName"`
-	CounterAssigned string          `json:"counterAssigned"`
+	CounterAssigned *string         `json:"counterAssigned,omitempty"`
 	NewPhoto        *graphql.Upload `json:"newPhoto,omitempty"`
 	OldPhoto        string          `json:"oldPhoto"`
 }
 
 type Employee struct {
-	ID              string `json:"id"`
-	FirstName       string `json:"firstName"`
-	LastName        string `json:"lastName"`
-	CounterAssigned string `json:"counterAssigned"`
-	Email           string `json:"email"`
-	Photo           string `json:"photo"`
+	ID              string  `json:"id"`
+	FirstName       string  `json:"firstName"`
+	LastName        string  `json:"lastName"`
+	CounterAssigned *string `json:"counterAssigned,omitempty"`
+	Email           string  `json:"email"`
+	Photo           string  `json:"photo"`
 }
 
 type EmployeeLoginInput struct {
@@ -140,30 +140,30 @@ type EmployeeLoginInput struct {
 }
 
 type EmployeeLoginResponse struct {
-	ID              string `json:"id"`
-	FirstName       string `json:"firstName"`
-	LastName        string `json:"lastName"`
-	Email           string `json:"email"`
-	CounterAssigned string `json:"counterAssigned"`
-	Photo           string `json:"photo"`
-	Token           string `json:"token"`
+	ID              string  `json:"id"`
+	FirstName       string  `json:"firstName"`
+	LastName        string  `json:"lastName"`
+	Email           string  `json:"email"`
+	CounterAssigned *string `json:"counterAssigned,omitempty"`
+	Photo           string  `json:"photo"`
+	Token           string  `json:"token"`
 }
 
 type EmployeeRequestInput struct {
 	FirstName       string          `json:"firstName"`
 	LastName        string          `json:"lastName"`
-	CounterAssigned string          `json:"counterAssigned"`
+	CounterAssigned *string         `json:"counterAssigned,omitempty"`
 	Email           string          `json:"email"`
 	Photo           *graphql.Upload `json:"photo,omitempty"`
 }
 
 type Employees struct {
-	ID              string `json:"id"`
-	FirstName       string `json:"firstName"`
-	LastName        string `json:"lastName"`
-	CounterAssigned string `json:"counterAssigned"`
-	Email           string `json:"email"`
-	Photo           string `json:"photo"`
+	ID              string  `json:"id"`
+	FirstName       string  `json:"firstName"`
+	LastName        string  `json:"lastName"`
+	CounterAssigned *string `json:"counterAssigned,omitempty"`
+	Email           string  `json:"email"`
+	Photo           string  `json:"photo"`
 }
 
 type ForgotPasswordRequestInput struct {
@@ -174,6 +174,14 @@ type GetDashboardData struct {
 	TotalRevenue float64 `json:"totalRevenue"`
 	TotalDrinks  int     `json:"totalDrinks"`
 	TotalBottles int     `json:"totalBottles"`
+}
+
+type MainEmployeeCounters struct {
+	ID          string `json:"id"`
+	FirstName   string `json:"firstName"`
+	LastName    string `json:"lastName"`
+	Email       string `json:"email"`
+	CounterName string `json:"CounterName"`
 }
 
 type Mutation struct {

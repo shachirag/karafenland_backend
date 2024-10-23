@@ -1,0 +1,11 @@
+extend type Query {
+  getAllCounters: [MainEmployeeCounters!]!
+}
+
+type MainEmployeeCounters {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  CounterName: String!
+}

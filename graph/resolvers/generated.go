@@ -139,6 +139,14 @@ type ComplexityRoot struct {
 		TotalRevenue func(childComplexity int) int
 	}
 
+	MainEmployeeCounters struct {
+		CounterName func(childComplexity int) int
+		Email       func(childComplexity int) int
+		FirstName   func(childComplexity int) int
+		ID          func(childComplexity int) int
+		LastName    func(childComplexity int) int
+	}
+
 	Mutation struct {
 		AddBottle                         func(childComplexity int, input model.BottleRequestInput) int
 		AddDrink                          func(childComplexity int, input model.DrinkRequestInput) int
@@ -169,6 +177,7 @@ type ComplexityRoot struct {
 		DeleteEmployee   func(childComplexity int, employeeID string) int
 		Employee         func(childComplexity int) int
 		GetAllBottles    func(childComplexity int, search *string) int
+		GetAllCounters   func(childComplexity int) int
 		GetAllDrinks     func(childComplexity int, search *string) int
 		GetAllEmployees  func(childComplexity int, search *string) int
 		GetBottle        func(childComplexity int, id string) int
@@ -215,6 +224,7 @@ type QueryResolver interface {
 	GetEmployee(ctx context.Context, id string) (*model.Employee, error)
 	GetAllEmployees(ctx context.Context, search *string) ([]*model.Employees, error)
 	DeleteEmployee(ctx context.Context, employeeID string) (*model.Response, error)
+	GetAllCounters(ctx context.Context) ([]*model.MainEmployeeCounters, error)
 	GetDashboardData(ctx context.Context) (*model.GetDashboardData, error)
 	BottlesAndDrinks(ctx context.Context) (*model.BottlesAndDrinks, error)
 }
@@ -637,6 +647,41 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.GetDashboardData.TotalRevenue(childComplexity), true
 
+	case "MainEmployeeCounters.CounterName":
+		if e.complexity.MainEmployeeCounters.CounterName == nil {
+			break
+		}
+
+		return e.complexity.MainEmployeeCounters.CounterName(childComplexity), true
+
+	case "MainEmployeeCounters.email":
+		if e.complexity.MainEmployeeCounters.Email == nil {
+			break
+		}
+
+		return e.complexity.MainEmployeeCounters.Email(childComplexity), true
+
+	case "MainEmployeeCounters.firstName":
+		if e.complexity.MainEmployeeCounters.FirstName == nil {
+			break
+		}
+
+		return e.complexity.MainEmployeeCounters.FirstName(childComplexity), true
+
+	case "MainEmployeeCounters.id":
+		if e.complexity.MainEmployeeCounters.ID == nil {
+			break
+		}
+
+		return e.complexity.MainEmployeeCounters.ID(childComplexity), true
+
+	case "MainEmployeeCounters.lastName":
+		if e.complexity.MainEmployeeCounters.LastName == nil {
+			break
+		}
+
+		return e.complexity.MainEmployeeCounters.LastName(childComplexity), true
+
 	case "Mutation.addBottle":
 		if e.complexity.Mutation.AddBottle == nil {
 			break
@@ -933,6 +978,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.GetAllBottles(childComplexity, args["search"].(*string)), true
+
+	case "Query.getAllCounters":
+		if e.complexity.Query.GetAllCounters == nil {
+			break
+		}
+
+		return e.complexity.Query.GetAllCounters(childComplexity), true
 
 	case "Query.getAllDrinks":
 		if e.complexity.Query.GetAllDrinks == nil {
@@ -1252,7 +1304,7 @@ type Drinks {
 input EditEmployeeRequestInput {
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   newPhoto: Upload
   oldPhoto: String!
 }
@@ -1260,7 +1312,7 @@ input EditEmployeeRequestInput {
 input EmployeeRequestInput {
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   email: String!
   photo: Upload
 }
@@ -1275,7 +1327,7 @@ type Employee {
   id: ID!
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   email: String!
   photo: String!
 }
@@ -1284,9 +1336,21 @@ type Employees {
   id: ID!
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   email: String!
   photo: String!
+}
+`, BuiltIn: false},
+	{Name: "../schema/admin/adminOrder.graphqls", Input: `extend type Query {
+  getAllCounters: [MainEmployeeCounters!]!
+}
+
+type MainEmployeeCounters {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  CounterName: String!
 }
 `, BuiltIn: false},
 	{Name: "../schema/admin/dashboard.graphqls", Input: `extend type Query {
@@ -1357,7 +1421,7 @@ type EmployeeLoginResponse {
   firstName: String!
   lastName: String!
   email: String!
-  counterAssigned: String!
+  counterAssigned: String
   photo: String!
   token: String!
 }
@@ -4193,14 +4257,11 @@ func (ec *executionContext) _Employee_counterAssigned(ctx context.Context, field
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Employee_counterAssigned(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4501,14 +4562,11 @@ func (ec *executionContext) _EmployeeLoginResponse_counterAssigned(ctx context.C
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_EmployeeLoginResponse_counterAssigned(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4765,14 +4823,11 @@ func (ec *executionContext) _Employees_counterAssigned(ctx context.Context, fiel
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Employees_counterAssigned(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5003,6 +5058,226 @@ func (ec *executionContext) fieldContext_GetDashboardData_totalBottles(_ context
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MainEmployeeCounters_id(ctx context.Context, field graphql.CollectedField, obj *model.MainEmployeeCounters) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MainEmployeeCounters_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MainEmployeeCounters_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MainEmployeeCounters",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MainEmployeeCounters_firstName(ctx context.Context, field graphql.CollectedField, obj *model.MainEmployeeCounters) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MainEmployeeCounters_firstName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FirstName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MainEmployeeCounters_firstName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MainEmployeeCounters",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MainEmployeeCounters_lastName(ctx context.Context, field graphql.CollectedField, obj *model.MainEmployeeCounters) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MainEmployeeCounters_lastName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MainEmployeeCounters_lastName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MainEmployeeCounters",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MainEmployeeCounters_email(ctx context.Context, field graphql.CollectedField, obj *model.MainEmployeeCounters) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MainEmployeeCounters_email(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Email, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MainEmployeeCounters_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MainEmployeeCounters",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MainEmployeeCounters_CounterName(ctx context.Context, field graphql.CollectedField, obj *model.MainEmployeeCounters) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MainEmployeeCounters_CounterName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CounterName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MainEmployeeCounters_CounterName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MainEmployeeCounters",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -6844,6 +7119,62 @@ func (ec *executionContext) fieldContext_Query_deleteEmployee(ctx context.Contex
 	if fc.Args, err = ec.field_Query_deleteEmployee_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_getAllCounters(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_getAllCounters(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().GetAllCounters(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*model.MainEmployeeCounters)
+	fc.Result = res
+	return ec.marshalNMainEmployeeCounters2ᚕᚖkarafenland_backendᚋgraphᚋmodelᚐMainEmployeeCountersᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_getAllCounters(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_MainEmployeeCounters_id(ctx, field)
+			case "firstName":
+				return ec.fieldContext_MainEmployeeCounters_firstName(ctx, field)
+			case "lastName":
+				return ec.fieldContext_MainEmployeeCounters_lastName(ctx, field)
+			case "email":
+				return ec.fieldContext_MainEmployeeCounters_email(ctx, field)
+			case "CounterName":
+				return ec.fieldContext_MainEmployeeCounters_CounterName(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type MainEmployeeCounters", field.Name)
+		},
 	}
 	return fc, nil
 }
@@ -9282,7 +9613,7 @@ func (ec *executionContext) unmarshalInputEditEmployeeRequestInput(ctx context.C
 			it.LastName = data
 		case "counterAssigned":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("counterAssigned"))
-			data, err := ec.unmarshalNString2string(ctx, v)
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -9371,7 +9702,7 @@ func (ec *executionContext) unmarshalInputEmployeeRequestInput(ctx context.Conte
 			it.LastName = data
 		case "counterAssigned":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("counterAssigned"))
-			data, err := ec.unmarshalNString2string(ctx, v)
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -10008,9 +10339,6 @@ func (ec *executionContext) _Employee(ctx context.Context, sel ast.SelectionSet,
 			}
 		case "counterAssigned":
 			out.Values[i] = ec._Employee_counterAssigned(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "email":
 			out.Values[i] = ec._Employee_email(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -10077,9 +10405,6 @@ func (ec *executionContext) _EmployeeLoginResponse(ctx context.Context, sel ast.
 			}
 		case "counterAssigned":
 			out.Values[i] = ec._EmployeeLoginResponse_counterAssigned(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "photo":
 			out.Values[i] = ec._EmployeeLoginResponse_photo(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -10141,9 +10466,6 @@ func (ec *executionContext) _Employees(ctx context.Context, sel ast.SelectionSet
 			}
 		case "counterAssigned":
 			out.Values[i] = ec._Employees_counterAssigned(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "email":
 			out.Values[i] = ec._Employees_email(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -10200,6 +10522,65 @@ func (ec *executionContext) _GetDashboardData(ctx context.Context, sel ast.Selec
 			}
 		case "totalBottles":
 			out.Values[i] = ec._GetDashboardData_totalBottles(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var mainEmployeeCountersImplementors = []string{"MainEmployeeCounters"}
+
+func (ec *executionContext) _MainEmployeeCounters(ctx context.Context, sel ast.SelectionSet, obj *model.MainEmployeeCounters) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, mainEmployeeCountersImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MainEmployeeCounters")
+		case "id":
+			out.Values[i] = ec._MainEmployeeCounters_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "firstName":
+			out.Values[i] = ec._MainEmployeeCounters_firstName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "lastName":
+			out.Values[i] = ec._MainEmployeeCounters_lastName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "email":
+			out.Values[i] = ec._MainEmployeeCounters_email(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "CounterName":
+			out.Values[i] = ec._MainEmployeeCounters_CounterName(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -10650,6 +11031,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_deleteEmployee(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "getAllCounters":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_getAllCounters(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -11588,6 +11991,60 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) marshalNMainEmployeeCounters2ᚕᚖkarafenland_backendᚋgraphᚋmodelᚐMainEmployeeCountersᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.MainEmployeeCounters) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNMainEmployeeCounters2ᚖkarafenland_backendᚋgraphᚋmodelᚐMainEmployeeCounters(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNMainEmployeeCounters2ᚖkarafenland_backendᚋgraphᚋmodelᚐMainEmployeeCounters(ctx context.Context, sel ast.SelectionSet, v *model.MainEmployeeCounters) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._MainEmployeeCounters(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNResendOtpRequestInput2karafenland_backendᚋgraphᚋmodelᚐResendOtpRequestInput(ctx context.Context, v interface{}) (model.ResendOtpRequestInput, error) {

@@ -6,7 +6,7 @@ extend type Mutation {
 input EditEmployeeRequestInput {
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   newPhoto: Upload
   oldPhoto: String!
 }
@@ -14,7 +14,7 @@ input EditEmployeeRequestInput {
 input EmployeeRequestInput {
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   email: String!
   photo: Upload
 }
@@ -29,7 +29,7 @@ type Employee {
   id: ID!
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   email: String!
   photo: String!
 }
@@ -38,7 +38,7 @@ type Employees {
   id: ID!
   firstName: String!
   lastName: String!
-  counterAssigned: String!
+  counterAssigned: String
   email: String!
   photo: String!
 }

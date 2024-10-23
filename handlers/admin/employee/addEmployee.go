@@ -19,8 +19,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-
 func AddEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, data model.EmployeeRequestInput) (*model.Response, error) {
 	var (
 		employeeColl = db.GetCollection("employee")
@@ -58,15 +56,21 @@ func AddEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		}
 	}
 
-	password := make([]byte, 8)
+	var hashedPassword string
+	if data.CounterAssigned != nil {
+		password := make([]byte, 8)
+		for i := range password {
+			password[i] = charset[rand.Intn(len(charset))]
+		}
 
-	for i := range password {
-		password[i] = charset[rand.Intn(len(charset))]
-	}
+		hashedBytes, err := bcrypt.GenerateFromPassword(password, bcrypt.DefaultCost)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to hash password")
+		}
 
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to hash password")
+		hashedPassword = string(hashedBytes)
+	} else {
+		hashedPassword = ""
 	}
 
 	id := primitive.NewObjectID()
@@ -76,7 +80,7 @@ func AddEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		FirstName:       data.FirstName,
 		LastName:        data.LastName,
 		Email:           smallEmail,
-		Password:        string(hashedPassword),
+		Password:        hashedPassword,
 		CounterAssigned: data.CounterAssigned,
 		Image:           imageUrl,
 		IsDeleted:       false,
@@ -89,9 +93,11 @@ func AddEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		return nil, gqlerror.Errorf("Failed to insert employee")
 	}
 
-	_, err = utils.SendSignupEmail(sesClient, data.Email, string(hashedPassword), "Employee")
-	if err != nil {
-		return nil, gqlerror.Errorf("Internal server error while sending the email")
+	if data.CounterAssigned != nil {
+		_, err = utils.SendSignupEmail(sesClient, data.Email, hashedPassword, "Employee")
+		if err != nil {
+			return nil, gqlerror.Errorf("Internal server error while sending the email")
+		}
 	}
 
 	return &model.Response{

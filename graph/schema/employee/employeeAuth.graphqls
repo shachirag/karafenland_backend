@@ -56,7 +56,7 @@ type EmployeeLoginResponse {
   firstName: String!
   lastName: String!
   email: String!
-  counterAssigned: String!
+  counterAssigned: String
   photo: String!
   token: String!
 }

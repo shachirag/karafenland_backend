@@ -37,6 +37,7 @@ func EmployeeChangePassword(ctx context.Context, db *database.DB, input model.Ch
 		return nil, gqlerror.Errorf("Error finding employee")
 	}
 
+	
 	if input.CurrentPassword != "" {
 		err = bcrypt.CompareHashAndPassword([]byte(employee.Password), []byte(input.CurrentPassword))
 		if err != nil {

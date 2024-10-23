@@ -21,7 +21,7 @@ func (r *mutationResolver) AddEmployee(ctx context.Context, input model.Employee
 
 // EditEmployee is the resolver for the editEmployee field.
 func (r *mutationResolver) EditEmployee(ctx context.Context, employeeID string, input model.EditEmployeeRequestInput) (*model.Response, error) {
-	payload, err := employee.EditEmployee(ctx, r.DB, employeeID, input)
+	payload, err := employee.EditEmployee(ctx, r.DB, r.SESClient, employeeID, input)
 	if err != nil {
 		return nil, err
 	}
