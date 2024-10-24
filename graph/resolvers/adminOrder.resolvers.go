@@ -6,11 +6,24 @@ package graph
 
 import (
 	"context"
-	"fmt"
 	"karafenland_backend/graph/model"
+	"karafenland_backend/handlers/admin/order"
 )
 
 // GetAllCounters is the resolver for the getAllCounters field.
-func (r *queryResolver) GetAllCounters(ctx context.Context) ([]*model.MainEmployeeCounters, error) {
-	panic(fmt.Errorf("not implemented: GetAllCounters - getAllCounters"))
+func (r *queryResolver) GetAllCounters(ctx context.Context, date string) ([]*model.AllCounters, error) {
+	payload, err := order.GetAllCounters(ctx, r.DB, date)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// GetOrdersByCounter is the resolver for the getOrdersByCounter field.
+func (r *queryResolver) GetOrdersByCounter(ctx context.Context, counterName string, date string) (*model.OrdersByCounter, error) {
+	payload, err := order.GetOrdersByCounter(ctx, r.DB, counterName, date)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }

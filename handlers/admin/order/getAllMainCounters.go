@@ -5,54 +5,71 @@ import (
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
+	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func GetAllDrinks(ctx context.Context, db *database.DB, search string) ([]*model.Drinks, error) {
+func GetAllCounters(ctx context.Context, db *database.DB, date string) ([]*model.AllCounters, error) {
 	var (
-		drinkColl = db.GetCollection("drink")
+		orderColl = db.GetCollection("order")
 	)
 
 	filter := bson.M{
-		"isDeleted": false,
+		"status": "paid",
 	}
 
-	if search != "" {
-		filter["name"] = primitive.Regex{Pattern: search, Options: "i"}
+	if date != "" {
+		parsedDate, err := time.Parse("02/01/2006", date)
+		if err != nil {
+			return nil, gqlerror.Errorf("Invalid date format: %s. Expected format is DD/MM/YYYY", date)
+		}
+
+		startOfDay := parsedDate
+		endOfDay := parsedDate.Add(24 * time.Hour)
+
+		filter["updatedAt"] = bson.M{
+			"$gte": startOfDay,
+			"$lt":  endOfDay,
+		}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 
-	cursor, err := drinkColl.Find(ctx, filter, sortOptions)
+	cursor, err := orderColl.Find(ctx, filter, sortOptions)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to fetch drink")
+		return nil, gqlerror.Errorf("Failed to fetch order")
 	}
 	defer cursor.Close(ctx)
 
-	var drinkData []*model.Drinks
+	var orderData []*model.AllCounters
+	seenCounters := make(map[string]struct{}) 
+
 	for cursor.Next(ctx) {
-		var drink entity.DrinkEntity
-		if err := cursor.Decode(&drink); err != nil {
-			return nil, gqlerror.Errorf("Failed to deocde drinks")
+		var order entity.OrderEntity
+		if err := cursor.Decode(&order); err != nil {
+			return nil, gqlerror.Errorf("Failed to decode orders")
 		}
 
-		drinkData = append(drinkData, &model.Drinks{
-			ID:          drink.Id.Hex(),
-			Name:        drink.Name,
-			Price:       float64(drink.Price),
-			Description: drink.Description,
-			Photo:       drink.Image,
-		})
+		counterKey := order.CounterDetails.CounterName
+
+	
+		if _, exists := seenCounters[counterKey]; !exists {
+			orderData = append(orderData, &model.AllCounters{
+				EmployeeID:    order.ID.Hex(),
+				EmployeeEmail: order.CounterDetails.EmployeeEmail,
+				EmployeeName:  order.CounterDetails.EmployeeName,
+				CounterName:   order.CounterDetails.CounterName,
+			})
+			seenCounters[counterKey] = struct{}{} 
+		}
 	}
 
-	if len(drinkData) == 0 {
-		return []*model.Drinks{}, nil
+	if len(orderData) == 0 {
+		return []*model.AllCounters{}, nil
 	}
 
-	return drinkData, nil
-
+	return orderData, nil
 }

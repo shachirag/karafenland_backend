@@ -14,6 +14,7 @@ type EmployeeEntity struct {
 	Image           string             `json:"image" bson:"image"`
 	Password        string             `json:"password" bson:"password"`
 	CounterAssigned *string            `json:"counterAssigned,omitempty" bson:"counterAssigned,omitempty"`
+	TotalEarnings   float64            `json:"totalEarnings" bson:"totalEarnings"`
 	IsDeleted       bool               `json:"isDeleted" bson:"isDeleted"`
 	CreatedAt       time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt       time.Time          `json:"updatedAt" bson:"updatedAt"`

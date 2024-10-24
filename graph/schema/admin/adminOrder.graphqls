@@ -1,11 +1,29 @@
 extend type Query {
-  getAllCounters: [MainEmployeeCounters!]!
+  getAllCounters(date: String!): [AllCounters!]!
+  getOrdersByCounter(counterName: String!, date: String!): OrdersByCounter!
 }
 
-type MainEmployeeCounters {
-  id: ID!
-  firstName: String!
-  lastName: String!
-  email: String!
-  CounterName: String!
+type OrdersByCounter {
+  totalRevenue: Float!
+  totalBottles: Int!
+  totalDrinks: Int!
+  counterName: String!
+  employeeId: String!
+  employeeName: String!
+  orders: [Orders!]!
+}
+
+type Orders {
+  orderId: ID!
+  createdAt: String!
+  numberOfItems: Int!
+  orderPrice: Float!
+  status: String!
+}
+
+type AllCounters {
+  employeeId: ID!
+  employeeEmail: String!
+  employeeName: String!
+  counterName: String!
 }

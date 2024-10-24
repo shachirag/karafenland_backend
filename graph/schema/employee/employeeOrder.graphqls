@@ -1,0 +1,19 @@
+extend type Mutation {
+  addOrder(input: OrderRequestInput!): Response!
+}
+
+input OrderRequestInput {
+  orderPrice: Float!
+  bottles: [BottlesReq]
+  drinks: [DrinksReq]
+}
+
+input BottlesReq {
+  id: ID!
+  Quantity: Int!
+}
+
+input DrinksReq {
+  id: ID!
+  Quantity: Int!
+}

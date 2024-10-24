@@ -104,6 +104,7 @@ func getEmployeeOperations() map[string]bool {
 		"Employee":                          true,
 		"EmployeeEditProfile":               true,
 		"BottlesAndDrinks":                  true,
+		"AddOrder":                          true,
 	}
 }
 
@@ -132,5 +133,7 @@ func getAdminOperations() map[string]bool {
 		"GetAllEmployees":                true,
 		"EditEmployee":                   true,
 		"GetDashboardData":               true,
+		"GetAllCounters":                 true,
+		"GetOrdersByCounter":             true,
 	}
 }

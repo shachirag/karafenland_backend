@@ -82,13 +82,46 @@ func EditEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, e
 		},
 	}
 
-	updateRes, err := employeeColl.UpdateOne(ctx, bson.M{"_id": employeeObjID}, update)
+	session, err := db.GetMongoClient().StartSession()
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update employee")
+		return nil, gqlerror.Errorf("Failed to start session")
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		updateRes, err := employeeColl.UpdateOne(sessCtx, bson.M{"_id": employeeObjID}, update)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update employee")
+		}
+
+		if updateRes.MatchedCount == 0 {
+			return nil, gqlerror.Errorf("No employee found")
+		}
+
+		orderFilter := bson.M{
+			"counterDetails.employeeId": employeeObjID,
+		}
+
+		orderUpdate := bson.M{
+			"$set": bson.M{
+				"counterDetails.name":  input.FirstName + " " + input.LastName,
+				"counterDetails.image": photoURL,
+				"counterName":          input.CounterAssigned,
+			},
+		}
+
+		_, err = employeeColl.UpdateOne(sessCtx, orderFilter, orderUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("Failed to update order")
+		}
+
+		return nil, nil
 	}
 
-	if updateRes.MatchedCount == 0 {
-		return nil, gqlerror.Errorf("No employee found")
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
 	if input.CounterAssigned != nil && employee.CounterAssigned != input.CounterAssigned {

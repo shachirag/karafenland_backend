@@ -20,6 +20,13 @@ type AdminLoginResponse struct {
 	Token     string `json:"token"`
 }
 
+type AllCounters struct {
+	EmployeeID    string `json:"employeeId"`
+	EmployeeEmail string `json:"employeeEmail"`
+	EmployeeName  string `json:"employeeName"`
+	CounterName   string `json:"counterName"`
+}
+
 type Bottle struct {
 	ID       string  `json:"id"`
 	Name     string  `json:"name"`
@@ -50,6 +57,11 @@ type BottlesListing struct {
 	Name     string  `json:"name"`
 	Price    float64 `json:"price"`
 	Quantity int     `json:"quantity"`
+}
+
+type BottlesReq struct {
+	ID       string `json:"id"`
+	Quantity int    `json:"Quantity"`
 }
 
 type ChangePasswordRequestInput struct {
@@ -87,6 +99,11 @@ type DrinksListing struct {
 	Price       float64 `json:"price"`
 	Description string  `json:"description"`
 	Photo       string  `json:"photo"`
+}
+
+type DrinksReq struct {
+	ID       string `json:"id"`
+	Quantity int    `json:"Quantity"`
 }
 
 type EditAdminProfileSignupInput struct {
@@ -176,15 +193,31 @@ type GetDashboardData struct {
 	TotalBottles int     `json:"totalBottles"`
 }
 
-type MainEmployeeCounters struct {
-	ID          string `json:"id"`
-	FirstName   string `json:"firstName"`
-	LastName    string `json:"lastName"`
-	Email       string `json:"email"`
-	CounterName string `json:"CounterName"`
+type Mutation struct {
 }
 
-type Mutation struct {
+type OrderRequestInput struct {
+	OrderPrice float64       `json:"orderPrice"`
+	Bottles    []*BottlesReq `json:"bottles,omitempty"`
+	Drinks     []*DrinksReq  `json:"drinks,omitempty"`
+}
+
+type Orders struct {
+	OrderID       string  `json:"orderId"`
+	CreatedAt     string  `json:"createdAt"`
+	NumberOfItems int     `json:"numberOfItems"`
+	OrderPrice    float64 `json:"orderPrice"`
+	Status        string  `json:"status"`
+}
+
+type OrdersByCounter struct {
+	TotalRevenue float64   `json:"totalRevenue"`
+	TotalBottles int       `json:"totalBottles"`
+	TotalDrinks  int       `json:"totalDrinks"`
+	CounterName  string    `json:"counterName"`
+	EmployeeID   string    `json:"employeeId"`
+	EmployeeName string    `json:"employeeName"`
+	Orders       []*Orders `json:"orders"`
 }
 
 type Query struct {
