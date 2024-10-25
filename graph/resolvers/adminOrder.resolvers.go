@@ -7,6 +7,7 @@ package graph
 import (
 	"context"
 	"karafenland_backend/graph/model"
+	"karafenland_backend/handlers/admin/dashboard"
 	"karafenland_backend/handlers/admin/order"
 )
 
@@ -31,6 +32,15 @@ func (r *queryResolver) GetOrdersByCounter(ctx context.Context, employeeID strin
 // GetOrderDetail is the resolver for the getOrderDetail field.
 func (r *queryResolver) GetOrderDetail(ctx context.Context, id string) (*model.OrderDetail, error) {
 	payload, err := order.GetOrderDetail(ctx, r.DB, id)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// GetOrderData is the resolver for the getOrderData field.
+func (r *queryResolver) GetOrderData(ctx context.Context, interval string) ([]*model.OrderDataForLineGraph, error) {
+	payload, err := dashboard.GetOrderData(ctx, r.DB, interval)
 	if err != nil {
 		return nil, err
 	}

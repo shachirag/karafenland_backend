@@ -208,6 +208,11 @@ type Items struct {
 type Mutation struct {
 }
 
+type OrderDataForLineGraph struct {
+	Date        string `json:"date"`
+	TotalOrders int    `json:"totalOrders"`
+}
+
 type OrderDetail struct {
 	ID         string   `json:"id"`
 	OrderID    string   `json:"orderId"`

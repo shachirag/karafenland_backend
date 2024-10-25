@@ -2,6 +2,12 @@ extend type Query {
   getAllCounters(date: String!): [AllCounters!]!
   getOrdersByCounter(employeeId: ID!, date: String!): OrdersByCounter!
   getOrderDetail(id: ID!): OrderDetail!
+  getOrderData(interval: String!): [OrderDataForLineGraph!]!
+}
+
+type OrderDataForLineGraph {
+  date: String!
+  totalOrders: Int!
 }
 
 type OrderDetail {
