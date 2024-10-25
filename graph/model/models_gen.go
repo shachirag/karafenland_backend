@@ -78,6 +78,11 @@ type Drink struct {
 	Photo       string  `json:"photo"`
 }
 
+type DrinkDetails struct {
+	DrinkID string `json:"drinkId"`
+	Name    string `json:"name"`
+}
+
 type DrinkRequestInput struct {
 	Name        string          `json:"name"`
 	Price       float64         `json:"price"`
@@ -193,7 +198,22 @@ type GetDashboardData struct {
 	TotalBottles int     `json:"totalBottles"`
 }
 
+type Items struct {
+	Quantity      int            `json:"quantity"`
+	DrinkDetails  *DrinkDetails  `json:"drinkDetails,omitempty"`
+	BottleDetails *BottleDetails `json:"bottleDetails,omitempty"`
+	ItemPrice     float64        `json:"itemPrice"`
+}
+
 type Mutation struct {
+}
+
+type OrderDetail struct {
+	ID         string   `json:"id"`
+	OrderID    string   `json:"orderId"`
+	Items      []*Items `json:"items"`
+	OrderPrice float64  `json:"orderPrice"`
+	Status     string   `json:"status"`
 }
 
 type OrderRequestInput struct {
@@ -203,11 +223,13 @@ type OrderRequestInput struct {
 }
 
 type Orders struct {
-	OrderID       string  `json:"orderId"`
-	CreatedAt     string  `json:"createdAt"`
-	NumberOfItems int     `json:"numberOfItems"`
-	OrderPrice    float64 `json:"orderPrice"`
-	Status        string  `json:"status"`
+	ID            string   `json:"id"`
+	OrderID       string   `json:"orderId"`
+	CreatedAt     string   `json:"createdAt"`
+	NumberOfItems int      `json:"numberOfItems"`
+	Items         []*Items `json:"items"`
+	OrderPrice    float64  `json:"orderPrice"`
+	Status        string   `json:"status"`
 }
 
 type OrdersByCounter struct {
@@ -240,4 +262,9 @@ type Response struct {
 type VerifyOtpForResetPasswordRequestInput struct {
 	Email string `json:"email"`
 	Otp   string `json:"otp"`
+}
+
+type BottleDetails struct {
+	BottleID string `json:"bottleId"`
+	Name     string `json:"name"`
 }

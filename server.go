@@ -135,5 +135,6 @@ func getAdminOperations() map[string]bool {
 		"GetDashboardData":               true,
 		"GetAllCounters":                 true,
 		"GetOrdersByCounter":             true,
+		"GetOrderDetail":                 true,
 	}
 }

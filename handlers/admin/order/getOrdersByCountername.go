@@ -2,29 +2,45 @@ package order
 
 import (
 	"context"
+	"fmt"
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
-	"karafenland_backend/utils"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func GetOrdersByCounter(ctx context.Context, db *database.DB, counterName string, date string) (*model.OrdersByCounter, error) {
+func GetOrdersByCounter(ctx context.Context, db *database.DB, employeeId string, date string) (*model.OrdersByCounter, error) {
 	var (
 		orderColl = db.GetCollection("order")
 	)
 
-	employeeData, err := utils.ExtractEmployeeFromContext(ctx, db)
+	employeeObjId, err := primitive.ObjectIDFromHex(employeeId)
 	if err != nil {
-		return nil, err
+		return nil, gqlerror.Errorf("Ifailed to convert objectId")
+	}
+
+	employeeFilter := bson.M{
+		"_id": employeeObjId,
+	}
+
+	var employee entity.EmployeeEntity
+	employeeColl := db.GetCollection("employee")
+	err = employeeColl.FindOne(ctx, employeeFilter).Decode(&employee)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("employee not Found")
+		}
+		return nil, gqlerror.Errorf("Failed to fetch employee")
 	}
 
 	filter := bson.M{
-		"counterDetails.counterName": counterName,
+		"counterDetails.employeeId": employeeObjId,
 	}
 
 	if date != "" {
@@ -36,7 +52,7 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, counterName string
 		startOfDay := parsedDate
 		endOfDay := parsedDate.Add(24 * time.Hour)
 
-		filter["updatedAt"] = bson.M{
+		filter["createdAt"] = bson.M{
 			"$gte": startOfDay,
 			"$lt":  endOfDay,
 		}
@@ -61,9 +77,9 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, counterName string
 
 		for _, item := range order.Items {
 			if item.Type == "bottle" {
-				totalBottles += item.Quantity
+				totalBottles = totalBottles + 1
 			} else if item.Type == "drink" {
-				totalDrinks += item.Quantity
+				totalDrinks = totalDrinks + 1
 			}
 		}
 
@@ -72,39 +88,65 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, counterName string
 			itemsCount = len(order.Items)
 		}
 
+		var items []*model.Items
+		for _, item := range order.Items {
+			convertedItems := &model.Items{
+				Quantity:  int(item.Quantity),
+				ItemPrice: item.ItemPrice.TotalPrice,
+			}
+
+			if item.BottleDetails != nil {
+				convertedItems.BottleDetails = &model.BottleDetails{
+					BottleID: item.BottleDetails.ID.Hex(),
+					Name:     item.BottleDetails.Name,
+				}
+			}
+
+			if item.DrinkDetails != nil {
+				convertedItems.DrinkDetails = &model.DrinkDetails{
+					DrinkID: item.DrinkDetails.ID.Hex(),
+					Name:    item.DrinkDetails.Name,
+				}
+			}
+			items = append(items, convertedItems)
+		}
+
+		fmt.Println("115")
 		orderData = append(orderData, &model.Orders{
+			ID:            order.ID.Hex(),
 			OrderID:       order.OrderID,
 			CreatedAt:     order.CreatedAt.Format(time.RFC3339),
 			NumberOfItems: itemsCount,
+			Items:         items,
 			OrderPrice:    order.OrderPrice.TotalPrice,
 			Status:        order.Status,
 		})
 	}
 
 	var counterAssigned string
-	if employeeData.CounterAssigned != nil {
-		counterAssigned = *employeeData.CounterAssigned
+	if employee.CounterAssigned != nil {
+		counterAssigned = *employee.CounterAssigned
 	}
 
 	if len(orderData) == 0 {
 		return &model.OrdersByCounter{
-			TotalRevenue: employeeData.TotalEarnings,
+			TotalRevenue: employee.TotalEarnings,
 			TotalBottles: int(totalBottles),
 			TotalDrinks:  int(totalDrinks),
 			CounterName:  counterAssigned,
-			EmployeeID:   employeeData.Id.Hex(),
-			EmployeeName: employeeData.FirstName + " " + employeeData.LastName,
+			EmployeeID:   employee.Id.Hex(),
+			EmployeeName: employee.FirstName + " " + employee.LastName,
 			Orders:       []*model.Orders{},
 		}, nil
 	}
 
 	return &model.OrdersByCounter{
-		TotalRevenue: employeeData.TotalEarnings,
+		TotalRevenue: employee.TotalEarnings,
 		TotalBottles: int(totalBottles),
 		TotalDrinks:  int(totalDrinks),
 		CounterName:  counterAssigned,
-		EmployeeID:   employeeData.Id.Hex(),
-		EmployeeName: employeeData.FirstName + " " + employeeData.LastName,
+		EmployeeID:   employee.Id.Hex(),
+		EmployeeName: employee.FirstName + " " + employee.LastName,
 		Orders:       orderData,
 	}, nil
 }

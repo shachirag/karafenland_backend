@@ -1,6 +1,32 @@
 extend type Query {
   getAllCounters(date: String!): [AllCounters!]!
-  getOrdersByCounter(counterName: String!, date: String!): OrdersByCounter!
+  getOrdersByCounter(employeeId: ID!, date: String!): OrdersByCounter!
+  getOrderDetail(id: ID!): OrderDetail!
+}
+
+type OrderDetail {
+  id: ID!
+  orderId: ID!
+  items: [Items!]!
+  orderPrice: Float!
+  status: String!
+}
+
+type Items {
+  quantity: Int!
+  drinkDetails: DrinkDetails
+  bottleDetails: bottleDetails
+  itemPrice: Float!
+}
+
+type DrinkDetails {
+  drinkId: ID!
+  name: String!
+}
+
+type bottleDetails {
+  bottleId: ID!
+  name: String!
 }
 
 type OrdersByCounter {
@@ -14,9 +40,11 @@ type OrdersByCounter {
 }
 
 type Orders {
+  id: ID!
   orderId: ID!
   createdAt: String!
   numberOfItems: Int!
+  items: [Items!]!
   orderPrice: Float!
   status: String!
 }

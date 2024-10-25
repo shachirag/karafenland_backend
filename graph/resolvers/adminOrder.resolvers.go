@@ -20,8 +20,17 @@ func (r *queryResolver) GetAllCounters(ctx context.Context, date string) ([]*mod
 }
 
 // GetOrdersByCounter is the resolver for the getOrdersByCounter field.
-func (r *queryResolver) GetOrdersByCounter(ctx context.Context, counterName string, date string) (*model.OrdersByCounter, error) {
-	payload, err := order.GetOrdersByCounter(ctx, r.DB, counterName, date)
+func (r *queryResolver) GetOrdersByCounter(ctx context.Context, employeeID string, date string) (*model.OrdersByCounter, error) {
+	payload, err := order.GetOrdersByCounter(ctx, r.DB, employeeID, date)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// GetOrderDetail is the resolver for the getOrderDetail field.
+func (r *queryResolver) GetOrderDetail(ctx context.Context, id string) (*model.OrderDetail, error) {
+	payload, err := order.GetOrderDetail(ctx, r.DB, id)
 	if err != nil {
 		return nil, err
 	}
