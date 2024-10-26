@@ -21,7 +21,7 @@ func SendSignupEmail(sesClient *ses.Client, to string, link string, name string)
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
-				to,
+				senderEmail,
 			},
 		},
 		Message: &types.Message{
