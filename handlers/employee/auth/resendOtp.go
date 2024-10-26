@@ -36,7 +36,8 @@ func ResendOtp(ctx context.Context, db *database.DB, sesClient *ses.Client, inpu
 		return nil, gqlerror.Errorf("Failed to get otp: " + err.Error())
 	}
 
-	newOtp := utils.Generate6DigitOtp()
+	newOtp := "111111"
+	// newOtp := utils.Generate6DigitOtp()
 
 	otpData.Otp = newOtp
 	otpData.CreatedAt = time.Now().UTC()
