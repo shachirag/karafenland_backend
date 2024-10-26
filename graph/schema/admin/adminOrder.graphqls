@@ -3,11 +3,18 @@ extend type Query {
   getOrdersByCounter(employeeId: ID!, date: String!): OrdersByCounter!
   getOrderDetail(id: ID!): OrderDetail!
   getOrderData(interval: String!): [OrderDataForLineGraph!]!
+  getOrderSales(interval: String!): [OrderSalesForLineGraph!]!
 }
 
 type OrderDataForLineGraph {
   date: String!
   totalOrders: Int!
+}
+
+type OrderSalesForLineGraph {
+  date: String!
+  totalBottlesSales: Float!
+  totalDrinksSales: Float!
 }
 
 type OrderDetail {

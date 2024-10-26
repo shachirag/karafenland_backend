@@ -227,6 +227,12 @@ type OrderRequestInput struct {
 	Drinks     []*DrinksReq  `json:"drinks,omitempty"`
 }
 
+type OrderSalesForLineGraph struct {
+	Date              string  `json:"date"`
+	TotalBottlesSales float64 `json:"totalBottlesSales"`
+	TotalDrinksSales  float64 `json:"totalDrinksSales"`
+}
+
 type Orders struct {
 	ID            string   `json:"id"`
 	OrderID       string   `json:"orderId"`

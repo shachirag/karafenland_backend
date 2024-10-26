@@ -46,3 +46,12 @@ func (r *queryResolver) GetOrderData(ctx context.Context, interval string) ([]*m
 	}
 	return payload, nil
 }
+
+// GetOrderSales is the resolver for the getOrderSales field.
+func (r *queryResolver) GetOrderSales(ctx context.Context, interval string) ([]*model.OrderSalesForLineGraph, error) {
+	payload, err := dashboard.GetOrderSales(ctx, r.DB, interval)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
