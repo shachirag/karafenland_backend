@@ -72,3 +72,12 @@ func (r *queryResolver) Admin(ctx context.Context) (*model.AdminLoginResponse, e
 	}
 	return payload, nil
 }
+
+// AdminCognito is the resolver for the adminCognito field.
+func (r *queryResolver) AdminCognito(ctx context.Context) (*model.Response, error) {
+	payload, err := auth.CognitoLogin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
