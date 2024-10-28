@@ -133,7 +133,8 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 			CounterName:   counterAssigned,
 		},
 		OrderPrice: entity.OrderPrice{
-			TotalPrice: data.OrderPrice,
+			TotalPrice:   data.OrderPrice,
+			MannualPrice: data.MannualPrice,
 		},
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),

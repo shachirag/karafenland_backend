@@ -222,9 +222,10 @@ type OrderDetail struct {
 }
 
 type OrderRequestInput struct {
-	OrderPrice float64       `json:"orderPrice"`
-	Bottles    []*BottlesReq `json:"bottles,omitempty"`
-	Drinks     []*DrinksReq  `json:"drinks,omitempty"`
+	OrderPrice   float64       `json:"orderPrice"`
+	MannualPrice float64       `json:"mannualPrice"`
+	Bottles      []*BottlesReq `json:"bottles,omitempty"`
+	Drinks       []*DrinksReq  `json:"drinks,omitempty"`
 }
 
 type OrderSalesForLineGraph struct {

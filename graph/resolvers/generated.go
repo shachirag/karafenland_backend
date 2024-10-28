@@ -1855,6 +1855,7 @@ type Response {
 
 input OrderRequestInput {
   orderPrice: Float!
+  mannualPrice: Float!
   bottles: [BottlesReq]
   drinks: [DrinksReq]
 }
@@ -12271,7 +12272,7 @@ func (ec *executionContext) unmarshalInputOrderRequestInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"orderPrice", "bottles", "drinks"}
+	fieldsInOrder := [...]string{"orderPrice", "mannualPrice", "bottles", "drinks"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -12285,6 +12286,13 @@ func (ec *executionContext) unmarshalInputOrderRequestInput(ctx context.Context,
 				return it, err
 			}
 			it.OrderPrice = data
+		case "mannualPrice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("mannualPrice"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.MannualPrice = data
 		case "bottles":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("bottles"))
 			data, err := ec.unmarshalOBottlesReq2ᚕᚖkarafenland_backendᚋgraphᚋmodelᚐBottlesReq(ctx, v)

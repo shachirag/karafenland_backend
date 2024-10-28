@@ -4,6 +4,7 @@ extend type Mutation {
 
 input OrderRequestInput {
   orderPrice: Float!
+  mannualPrice: Float!
   bottles: [BottlesReq]
   drinks: [DrinksReq]
 }

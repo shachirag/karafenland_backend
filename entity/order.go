@@ -50,5 +50,6 @@ type ItemPrice struct {
 }
 
 type OrderPrice struct {
+	MannualPrice float64 `json:"mannualPrice" bson:"mannualPrice"`
 	TotalPrice float64 `json:"totalPrice" bson:"totalPrice"`
 }
