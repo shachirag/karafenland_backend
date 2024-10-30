@@ -31,7 +31,7 @@ func EmployeeLogin(ctx context.Context, db *database.DB, input model.EmployeeLog
 	err := employeeColl.FindOne(ctx, filter).Decode(&employee)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
-			return nil, gqlerror.Errorf("Invalid credentials. Please check your email and password.")
+			return nil, errors.New("Invalid credentials")
 		}
 		return nil, gqlerror.Errorf("An error occurred while fetching the employee: " + err.Error())
 	}
