@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
@@ -37,7 +38,7 @@ func EmployeeLogin(ctx context.Context, db *database.DB, input model.EmployeeLog
 
 	err = bcrypt.CompareHashAndPassword([]byte(employee.Password), []byte(strings.TrimSpace(input.Password)))
 	if err != nil {
-		return nil, gqlerror.Errorf("Invalid credentials")
+		return nil, errors.New("Invalid credentials")
 	}
 
 	secret := os.Getenv("JWT_SECRET_KEY")
