@@ -13,11 +13,11 @@ import (
 var (
 	senderEmail = os.Getenv("SENDER_EMAIL")
 	charSet     = aws.String("UTF-8")
-	senderName  = "CTF Offshore"
-	subject     = aws.String("OTP for reset password")
+	senderName  = "Karafenland Team"
+	subject     = aws.String("Employee Credentials")
 )
 
-func SendSignupEmail(sesClient *ses.Client, to string, link string, name string) (*ses.SendEmailOutput, error) {
+func SendPasswordEmail(sesClient *ses.Client, to string, password string, name string) (*ses.SendEmailOutput, error) {
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
@@ -27,11 +27,11 @@ func SendSignupEmail(sesClient *ses.Client, to string, link string, name string)
 		Message: &types.Message{
 			Body: &types.Body{
 				Html: &types.Content{
-					Data:    SignupOtpEmailBodyHtml(link, name),
+					Data:    PasswordEmailBodyHtml(to, password, name),
 					Charset: charSet,
 				},
 				Text: &types.Content{
-					Data:    SignupOtpEmailBodyText(link),
+					Data:    PasswordEmailBodyText(password),
 					Charset: charSet,
 				},
 			},
@@ -45,7 +45,6 @@ func SendSignupEmail(sesClient *ses.Client, to string, link string, name string)
 
 	result, err := sesClient.SendEmail(context.Background(), input)
 	if err != nil {
-		fmt.Printf("Failed to send email to %s: %v\n", to, err)
 		return nil, err
 	}
 	return result, nil

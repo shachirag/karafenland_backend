@@ -125,7 +125,7 @@ func EditEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, e
 	}
 
 	if input.CounterAssigned != nil && employee.CounterAssigned != input.CounterAssigned {
-		_, err = utils.SendSignupEmail(sesClient, employee.Email, hashedPassword, "Employee")
+		_, err = utils.SendPasswordEmail(sesClient, employee.Email, hashedPassword, employee.FirstName+" "+employee.LastName)
 		if err != nil {
 			return nil, gqlerror.Errorf("Internal server error while sending the email")
 		}

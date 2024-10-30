@@ -52,7 +52,7 @@ func ResendOtp(ctx context.Context, db *database.DB, sesClient *ses.Client, inpu
 		return nil, gqlerror.Errorf("failed to update otp")
 	}
 
-	_, err = utils.SendSignupEmail(sesClient, input.Email, newOtp, "User")
+	_, err = utils.SendForgotPasswordEmail(sesClient, input.Email, newOtp, "User")
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}

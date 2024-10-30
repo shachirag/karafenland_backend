@@ -51,7 +51,7 @@ func AdminForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.Cl
 		return nil, gqlerror.Errorf("Failed to store OTP in the database")
 	}
 
-	_, err = utils.SendSignupEmail(sesClient, admin.Email, otp, "Admin")
+	_, err = utils.SendForgotPasswordEmail(sesClient, admin.Email, otp, admin.FirstName+" "+admin.LastName)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}

@@ -7,22 +7,22 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 )
 
-func SignupOtpEmailBodyText(otp string) *string {
-	s := fmt.Sprintf(`## Otp for Reset Password
+func PasswordEmailBodyText(otp string) *string {
+	s := fmt.Sprintf(`## Employee Credentials
 
-Please use the 6-digit OTP below to reset your password.
+Please use the below password for login.
 
 <strong style="font-size: 130%%">%v</strong>
 
 If you didn’t request this, you can ignore this email.
 
 Thanks,
-***Ctf OffShore***`, otp)
+***CKarafenland Team***`, otp)
 
 	return aws.String(s)
 }
 
-func SignupOtpEmailBodyHtml(otp string, name string) *string {
+func PasswordEmailBodyHtml(to, password string, name string) *string {
 	s := `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -61,28 +61,27 @@ func SignupOtpEmailBodyHtml(otp string, name string) *string {
     <table>
       <tr>
         <td style="border: none">
-          <h2 style="margin-bottom: 0">
-            Verify Your Email for CTF Offshore Sign-Up
-          </h2>
+          <h2 style="margin-bottom: 0">Welcome to Karaffenland! Your Account Details</h2>
         </td>
       </tr>
       <tr>
         <td colspan="2" style="padding: 10px">
-          <p>Dear [Recipient's Name],</p>
-          <p>Thank you for choosing to sign up with CTF Offshore!</p>
-
+          <p>Hello [Employee Name],</p>
+          <p>Welcome to the Karaffenland team! Your account has been successfully set up, and you can now log in to access your tools.</p>
           <p>
-            To complete your registration, please verify your email address by
-            entering the One-Time Password (OTP) provided below:
+            Login Details:
+            <ul>
+              <li><b>Username:</b> [Your Email]</li>
+              <li><b>Temporary Password:</b> [Temporary Password]</li>
+            </ul>
           </p>
-          <p>Your OTP Code: [OTP Code]</p>
-          <p>This code is valid for the next 10 minutes.</p>
           <p>
-            If you did not initiate this sign-up, please ignore this email or contact our support team immediately.
+            Please log in using these details and reset your password at your earliest convenience for added security.
           </p>
+          <p>If you have any questions, feel free to reach out.</p>
           <p>
             Best Regards,<br />
-            <b>The CTF Offshore Team  </b>
+            <b>Karaffenland Admin Team</b>
           </p>
         </td>
       </tr>
@@ -92,7 +91,7 @@ func SignupOtpEmailBodyHtml(otp string, name string) *string {
           style="text-align: center; padding: 15px; background-color: #f4f4f4"
         >
           <p>
-            This is a notification email from <b>The CTF Offshore Team</b>. Please do not
+            This is a notification email from <b>Karaffenland Admin Team</b>. Please do not
             reply to this email.
           </p>
         </td>
@@ -100,10 +99,10 @@ func SignupOtpEmailBodyHtml(otp string, name string) *string {
     </table>
   </body>
 </html>
-
 `
-	s = strings.ReplaceAll(s, "[Recipient's Name]", name)
-	s = strings.ReplaceAll(s, "[OTP Code]", otp)
+	s = strings.ReplaceAll(s, "[Employee Name]", name)
+	s = strings.ReplaceAll(s, "[Your Email]", to)
+	s = strings.ReplaceAll(s, "[Temporary Password]", password)
 	str := aws.String(s)
 	return str
 }
