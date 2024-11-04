@@ -41,6 +41,7 @@ func Employee(ctx context.Context, db *database.DB) (*model.EmployeeLoginRespons
 		Photo:           employee.Image,
 		CounterAssigned: employee.CounterAssigned,
 		Token:           "",
+		Role:            "employee",
 	}, nil
 
 }

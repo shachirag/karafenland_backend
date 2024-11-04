@@ -10,45 +10,9 @@ import (
 	"karafenland_backend/handlers/admin/auth"
 )
 
-// AdminLogin is the resolver for the adminLogin field.
-func (r *mutationResolver) AdminLogin(ctx context.Context, input model.AdminLoginInput) (*model.AdminLoginResponse, error) {
-	payload, err := auth.AdminLogin(ctx, r.DB, input)
-	if err != nil {
-		return nil, err
-	}
-	return payload, nil
-}
-
 // AdminEditProfile is the resolver for the adminEditProfile field.
 func (r *mutationResolver) AdminEditProfile(ctx context.Context, input model.EditAdminProfileSignupInput) (*model.Response, error) {
 	payload, err := auth.AdminEditProfile(ctx, r.DB, input)
-	if err != nil {
-		return nil, err
-	}
-	return payload, nil
-}
-
-// AdminForgotPassword is the resolver for the adminForgotPassword field.
-func (r *mutationResolver) AdminForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error) {
-	payload, err := auth.AdminForgotPassword(ctx, r.DB, r.SESClient, input)
-	if err != nil {
-		return nil, err
-	}
-	return payload, nil
-}
-
-// AdminVerifyOtpForResetPassword is the resolver for the adminVerifyOtpForResetPassword field.
-func (r *mutationResolver) AdminVerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error) {
-	payload, err := auth.AdminVerifyOtpForResetPassword(ctx, r.DB, input)
-	if err != nil {
-		return nil, err
-	}
-	return payload, nil
-}
-
-// AdminResetPassword is the resolver for the adminResetPassword field.
-func (r *mutationResolver) AdminResetPassword(ctx context.Context, input model.ResetPasswordRequestInput) (*model.Response, error) {
-	payload, err := auth.AdminResetPassword(ctx, r.DB, input)
 	if err != nil {
 		return nil, err
 	}

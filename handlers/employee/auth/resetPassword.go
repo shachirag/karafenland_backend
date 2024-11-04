@@ -6,7 +6,6 @@ import (
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
 	"karafenland_backend/utils"
-	"strings"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -14,43 +13,53 @@ import (
 )
 
 func EmployeeResetPassword(ctx context.Context, db *database.DB, input model.ResetPasswordRequestInput) (*model.Response, error) {
+	var admin entity.AdminEntity
 
-	var (
-		employeeColl = db.GetCollection("employee")
-		employee     entity.EmployeeEntity
-	)
+	adminColl := db.GetCollection("admin")
+	employeeColl := db.GetCollection("employee")
 
-	smallEmail := strings.ToLower(input.Email)
-
-	filter := bson.M{
-		"email": smallEmail,
-		"isDeleted":       false,
-	}
-
-	err := employeeColl.FindOne(ctx, filter).Decode(&employee)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return nil, gqlerror.Errorf("No employee found with the provided email.")
+	err := adminColl.FindOne(ctx, bson.M{"email": bson.M{"$regex": input.Email, "$options": "i"}}).Decode(&admin)
+	if err == nil {
+		message, err := updatePassword(ctx, adminColl, admin, input)
+		if err != nil {
+			return nil, err 
 		}
-		return nil, gqlerror.Errorf("Internal server error while fetching the employee: " + err.Error())
+		return &model.Response{
+			Message: message,
+		}, nil 
+	} else if err != mongo.ErrNoDocuments {
+		return nil, gqlerror.Errorf("internal server error while getting admin: %v", err)
 	}
 
-	if input.NewPassword != input.ConfirmPassword {
-		return nil, gqlerror.Errorf("password does not match")
+	err = employeeColl.FindOne(ctx, bson.M{"email": bson.M{"$regex": input.Email, "$options": "i"}, "isDeleted": false}).Decode(&admin)
+	if err == nil {
+		message, err := updatePassword(ctx, employeeColl, admin, input)
+		if err != nil {
+			return nil, err
+		}
+		return &model.Response{
+			Message: message,
+		}, nil 
+	} else if err != mongo.ErrNoDocuments {
+		return nil, gqlerror.Errorf("internal server error while getting employee: %v", err)
 	}
 
+	return nil, gqlerror.Errorf("no employee or admin found with the provided email")
+}
+
+func updatePassword(ctx context.Context, collection *mongo.Collection, admin entity.AdminEntity, input model.ResetPasswordRequestInput) (string, error) {
 	hashedPassword, err := utils.HashPassword(input.NewPassword)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to hash the password: " + err.Error())
+		return "", gqlerror.Errorf("failed to hash password: %v", err)
 	}
 
-	_, err = employeeColl.UpdateOne(ctx, bson.M{"_id": employee.Id}, bson.M{"$set": bson.M{"password": hashedPassword}})
+	result, err := collection.UpdateOne(ctx, bson.M{"_id": admin.Id}, bson.M{"$set": bson.M{"password": hashedPassword}})
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update the password in the database: " + err.Error())
+		return "", gqlerror.Errorf("failed to update password: %v", err)
+	}
+	if result.ModifiedCount == 0 {
+		return "", gqlerror.Errorf("no document was modified; maybe the password was the same")
 	}
 
-	return &model.Response{
-		Message: "Password reset successfully",
-	}, nil
-
+	return "Password updated successfully", nil
 }

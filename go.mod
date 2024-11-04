@@ -13,7 +13,6 @@ require (
 	github.com/golang-jwt/jwt/v4 v4.5.0
 	github.com/gorilla/handlers v1.5.2
 	github.com/joho/godotenv v1.5.1
-	github.com/vektah/gqlparser v1.3.1
 	github.com/vektah/gqlparser/v2 v2.5.18
 	go.mongodb.org/mongo-driver v1.17.1
 	golang.org/x/crypto v0.26.0

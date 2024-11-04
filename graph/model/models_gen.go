@@ -6,17 +6,13 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 )
 
-type AdminLoginInput struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
-}
-
 type AdminLoginResponse struct {
 	ID        string `json:"id"`
 	FirstName string `json:"firstName"`
 	LastName  string `json:"lastName"`
 	Email     string `json:"email"`
 	Photo     string `json:"photo"`
+	Role      string `json:"role"`
 	Token     string `json:"token"`
 }
 
@@ -169,6 +165,7 @@ type EmployeeLoginResponse struct {
 	CounterAssigned *string `json:"counterAssigned,omitempty"`
 	Photo           string  `json:"photo"`
 	Token           string  `json:"token"`
+	Role            string  `json:"role"`
 }
 
 type EmployeeRequestInput struct {

@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"errors"
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
@@ -11,61 +10,100 @@ import (
 	"time"
 
 	jtoken "github.com/golang-jwt/jwt/v4"
-	"github.com/vektah/gqlparser/gqlerror"
+	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"golang.org/x/crypto/bcrypt"
 )
 
 func EmployeeLogin(ctx context.Context, db *database.DB, input model.EmployeeLoginInput) (*model.EmployeeLoginResponse, error) {
-	employeeColl := db.GetCollection("employee")
+	var (
+		adminColl    = db.GetCollection("admin")
+		employeeColl = db.GetCollection("employee")
+		admin        entity.AdminEntity
+		employee     entity.EmployeeEntity
+	)
 
-	smallEmail := strings.ToLower(input.Email)
+	err := adminColl.FindOne(ctx, bson.M{"email": bson.M{"$regex": input.Email, "$options": "i"}}).Decode(&admin)
+	role := ""
 
-	filter := bson.M{
-		"email":     smallEmail,
-		"isDeleted": false,
-	}
-
-	var employee entity.EmployeeEntity
-	err := employeeColl.FindOne(ctx, filter).Decode(&employee)
 	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return nil, errors.New("Invalid credentials")
+		err = employeeColl.FindOne(ctx, bson.M{"email": bson.M{"$regex": input.Email, "$options": "i"}, "isDeleted": false}).Decode(&employee)
+		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				return nil, gqlerror.Errorf("no employee found")
+			}
+			return nil, gqlerror.Errorf("internal server error while fetching the email")
 		}
-		return nil, gqlerror.Errorf("An error occurred while fetching the employee: " + err.Error())
+		role = "employee"
+	} else {
+		role = "admin"
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(employee.Password), []byte(strings.TrimSpace(input.Password)))
-	if err != nil {
-		return nil, errors.New("Invalid credentials")
+	if role == "admin" {
+		err = bcrypt.CompareHashAndPassword([]byte(admin.Password), []byte(strings.TrimSpace(input.Password)))
+		if err != nil {
+			return nil, gqlerror.Errorf("invalid credentials for admin")
+		}
+	} else {
+		err = bcrypt.CompareHashAndPassword([]byte(employee.Password), []byte(strings.TrimSpace(input.Password)))
+		if err != nil {
+			return nil, gqlerror.Errorf("invalid credentials for employee")
+		}
 	}
 
-	secret := os.Getenv("JWT_SECRET_KEY")
-	if secret == "" {
-		return nil, gqlerror.Errorf("JWT secret key not found.")
+	claims := jtoken.MapClaims{}
+	var month time.Duration = time.Hour * 24 * 30
+
+	if role == "admin" {
+		claims = jtoken.MapClaims{
+			"sub":   admin.Id,
+			"email": admin.Email,
+			"role":  role,
+			"exp":   time.Now().Add(month * 6).Unix(),
+		}
+	} else {
+		claims = jtoken.MapClaims{
+			"sub":   employee.Id,
+			"email": employee.Email,
+			"role":  role,
+			"exp":   time.Now().Add(month * 6).Unix(),
+		}
 	}
 
-	claims := jtoken.MapClaims{
-		"sub":   employee.Id,
-		"email": employee.Email,
-		"role":  "employee",
-		"exp":   time.Now().Add(6 * 30 * 24 * time.Hour).Unix(),
-	}
+	_secret := os.Getenv("JWT_SECRET_KEY")
 
 	token := jtoken.NewWithClaims(jtoken.SigningMethodHS256, claims)
-	signedToken, err := token.SignedString([]byte(secret))
+
+	_token, err := token.SignedString([]byte(_secret))
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to generate JWT token: " + err.Error())
+		return nil, gqlerror.Errorf("failed to generate token")
 	}
 
-	return &model.EmployeeLoginResponse{
-		ID:              employee.Id.Hex(),
-		FirstName:       employee.FirstName,
-		LastName:        employee.LastName,
-		Email:           employee.Email,
-		Photo:           employee.Image,
-		CounterAssigned: employee.CounterAssigned,
-		Token:           signedToken,
-	}, nil
+	var responseData model.EmployeeLoginResponse
+	switch role {
+	case "admin":
+		responseData = model.EmployeeLoginResponse{
+			ID:        admin.Id.Hex(),
+			FirstName: admin.FirstName,
+			LastName:  admin.LastName,
+			Email:     admin.Email,
+			Photo:     admin.Image,
+			Role:      role,
+			Token:     _token,
+		}
+	case "employee":
+		responseData = model.EmployeeLoginResponse{
+			ID:              employee.Id.Hex(),
+			FirstName:       employee.FirstName,
+			LastName:        employee.LastName,
+			Email:           employee.Email,
+			Photo:           employee.Image,
+			Role:            role,
+			CounterAssigned: employee.CounterAssigned,
+			Token:           _token,
+		}
+	}
+
+	return &responseData, nil
 }

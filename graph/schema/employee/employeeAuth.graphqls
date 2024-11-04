@@ -59,6 +59,7 @@ type EmployeeLoginResponse {
   counterAssigned: String
   photo: String!
   token: String!
+  role: String!
 }
 
 type Response {

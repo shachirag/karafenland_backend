@@ -110,10 +110,6 @@ func getEmployeeOperations() map[string]bool {
 
 func getAdminOperations() map[string]bool {
 	return map[string]bool{
-		"AdminLogin":                     false,
-		"AdminForgotPassword":            false,
-		"AdminVerifyOtpForResetPassword": false,
-		"AdminResetPassword":             false,
 		"AdminChangePassword":            true,
 		"Admin":                          true,
 		"AdminEditProfile":               true,

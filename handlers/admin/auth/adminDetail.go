@@ -40,6 +40,7 @@ func Admin(ctx context.Context, db *database.DB) (*model.AdminLoginResponse, err
 		Email:     admin.Email,
 		Photo:     admin.Image,
 		Token:     "",
+		Role:      "admin",
 	}, nil
 
 }

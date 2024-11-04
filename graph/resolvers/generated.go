@@ -52,6 +52,7 @@ type ComplexityRoot struct {
 		ID        func(childComplexity int) int
 		LastName  func(childComplexity int) int
 		Photo     func(childComplexity int) int
+		Role      func(childComplexity int) int
 		Token     func(childComplexity int) int
 	}
 
@@ -133,6 +134,7 @@ type ComplexityRoot struct {
 		ID              func(childComplexity int) int
 		LastName        func(childComplexity int) int
 		Photo           func(childComplexity int) int
+		Role            func(childComplexity int) int
 		Token           func(childComplexity int) int
 	}
 
@@ -165,10 +167,6 @@ type ComplexityRoot struct {
 		AddOrder                          func(childComplexity int, input model.OrderRequestInput) int
 		AdminChangePassword               func(childComplexity int, input model.ChangePasswordRequestInput) int
 		AdminEditProfile                  func(childComplexity int, input model.EditAdminProfileSignupInput) int
-		AdminForgotPassword               func(childComplexity int, input model.ForgotPasswordRequestInput) int
-		AdminLogin                        func(childComplexity int, input model.AdminLoginInput) int
-		AdminResetPassword                func(childComplexity int, input model.ResetPasswordRequestInput) int
-		AdminVerifyOtpForResetPassword    func(childComplexity int, input model.VerifyOtpForResetPasswordRequestInput) int
 		EditBottle                        func(childComplexity int, bottleID string, input model.EditBottleRequestInput) int
 		EditDrink                         func(childComplexity int, drinkID string, input model.EditDrinkRequestInput) int
 		EditEmployee                      func(childComplexity int, employeeID string, input model.EditEmployeeRequestInput) int
@@ -260,11 +258,7 @@ type MutationResolver interface {
 	EmployeeResetPassword(ctx context.Context, input model.ResetPasswordRequestInput) (*model.Response, error)
 	EmployeeChangePassword(ctx context.Context, input model.ChangePasswordRequestInput) (*model.Response, error)
 	ResendOtp(ctx context.Context, input model.ResendOtpRequestInput) (*model.Response, error)
-	AdminLogin(ctx context.Context, input model.AdminLoginInput) (*model.AdminLoginResponse, error)
 	AdminEditProfile(ctx context.Context, input model.EditAdminProfileSignupInput) (*model.Response, error)
-	AdminForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error)
-	AdminVerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error)
-	AdminResetPassword(ctx context.Context, input model.ResetPasswordRequestInput) (*model.Response, error)
 	AdminChangePassword(ctx context.Context, input model.ChangePasswordRequestInput) (*model.Response, error)
 	AddBottle(ctx context.Context, input model.BottleRequestInput) (*model.Response, error)
 	EditBottle(ctx context.Context, bottleID string, input model.EditBottleRequestInput) (*model.Response, error)
@@ -349,6 +343,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.AdminLoginResponse.Photo(childComplexity), true
+
+	case "AdminLoginResponse.role":
+		if e.complexity.AdminLoginResponse.Role == nil {
+			break
+		}
+
+		return e.complexity.AdminLoginResponse.Role(childComplexity), true
 
 	case "AdminLoginResponse.token":
 		if e.complexity.AdminLoginResponse.Token == nil {
@@ -686,6 +687,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.EmployeeLoginResponse.Photo(childComplexity), true
 
+	case "EmployeeLoginResponse.role":
+		if e.complexity.EmployeeLoginResponse.Role == nil {
+			break
+		}
+
+		return e.complexity.EmployeeLoginResponse.Role(childComplexity), true
+
 	case "EmployeeLoginResponse.token":
 		if e.complexity.EmployeeLoginResponse.Token == nil {
 			break
@@ -855,54 +863,6 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.AdminEditProfile(childComplexity, args["input"].(model.EditAdminProfileSignupInput)), true
-
-	case "Mutation.adminForgotPassword":
-		if e.complexity.Mutation.AdminForgotPassword == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_adminForgotPassword_args(context.TODO(), rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.AdminForgotPassword(childComplexity, args["input"].(model.ForgotPasswordRequestInput)), true
-
-	case "Mutation.adminLogin":
-		if e.complexity.Mutation.AdminLogin == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_adminLogin_args(context.TODO(), rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.AdminLogin(childComplexity, args["input"].(model.AdminLoginInput)), true
-
-	case "Mutation.adminResetPassword":
-		if e.complexity.Mutation.AdminResetPassword == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_adminResetPassword_args(context.TODO(), rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.AdminResetPassword(childComplexity, args["input"].(model.ResetPasswordRequestInput)), true
-
-	case "Mutation.adminVerifyOtpForResetPassword":
-		if e.complexity.Mutation.AdminVerifyOtpForResetPassword == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_adminVerifyOtpForResetPassword_args(context.TODO(), rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.AdminVerifyOtpForResetPassword(childComplexity, args["input"].(model.VerifyOtpForResetPasswordRequestInput)), true
 
 	case "Mutation.editBottle":
 		if e.complexity.Mutation.EditBottle == nil {
@@ -1424,7 +1384,6 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	rc := graphql.GetOperationContext(ctx)
 	ec := executionContext{rc, e, 0, 0, make(chan graphql.DeferredResult)}
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
-		ec.unmarshalInputAdminLoginInput,
 		ec.unmarshalInputBottleRequestInput,
 		ec.unmarshalInputBottlesReq,
 		ec.unmarshalInputChangePasswordRequestInput,
@@ -1547,13 +1506,7 @@ extend type Query {
 }
 
 extend type Mutation {
-  adminLogin(input: AdminLoginInput!): AdminLoginResponse!
   adminEditProfile(input: EditAdminProfileSignupInput!): Response!
-  adminForgotPassword(input: ForgotPasswordRequestInput!): Response!
-  adminVerifyOtpForResetPassword(
-    input: VerifyOtpForResetPasswordRequestInput!
-  ): Response!
-  adminResetPassword(input: ResetPasswordRequestInput!): Response!
   adminChangePassword(input: ChangePasswordRequestInput!): Response!
 }
 
@@ -1564,19 +1517,16 @@ input EditAdminProfileSignupInput {
   oldPhoto: String!
 }
 
-input AdminLoginInput {
-  email: String!
-  password: String!
-}
-
 type AdminLoginResponse {
   id: ID!
   firstName: String!
   lastName: String!
   email: String!
   photo: String!
+  role: String!
   token: String!
-}`, BuiltIn: false},
+}
+`, BuiltIn: false},
 	{Name: "../schema/admin/adminBottle.graphqls", Input: `extend type Mutation {
   addBottle(input: BottleRequestInput!): Response!
   editBottle(bottleId: ID!, input: EditBottleRequestInput!): Response!
@@ -1843,6 +1793,7 @@ type EmployeeLoginResponse {
   counterAssigned: String
   photo: String!
   token: String!
+  role: String!
 }
 
 type Response {
@@ -2090,134 +2041,6 @@ func (ec *executionContext) field_Mutation_adminEditProfile_argsInput(
 	}
 
 	var zeroVal model.EditAdminProfileSignupInput
-	return zeroVal, nil
-}
-
-func (ec *executionContext) field_Mutation_adminForgotPassword_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
-	var err error
-	args := map[string]interface{}{}
-	arg0, err := ec.field_Mutation_adminForgotPassword_argsInput(ctx, rawArgs)
-	if err != nil {
-		return nil, err
-	}
-	args["input"] = arg0
-	return args, nil
-}
-func (ec *executionContext) field_Mutation_adminForgotPassword_argsInput(
-	ctx context.Context,
-	rawArgs map[string]interface{},
-) (model.ForgotPasswordRequestInput, error) {
-	// We won't call the directive if the argument is null.
-	// Set call_argument_directives_with_null to true to call directives
-	// even if the argument is null.
-	_, ok := rawArgs["input"]
-	if !ok {
-		var zeroVal model.ForgotPasswordRequestInput
-		return zeroVal, nil
-	}
-
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNForgotPasswordRequestInput2karafenland_backendᚋgraphᚋmodelᚐForgotPasswordRequestInput(ctx, tmp)
-	}
-
-	var zeroVal model.ForgotPasswordRequestInput
-	return zeroVal, nil
-}
-
-func (ec *executionContext) field_Mutation_adminLogin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
-	var err error
-	args := map[string]interface{}{}
-	arg0, err := ec.field_Mutation_adminLogin_argsInput(ctx, rawArgs)
-	if err != nil {
-		return nil, err
-	}
-	args["input"] = arg0
-	return args, nil
-}
-func (ec *executionContext) field_Mutation_adminLogin_argsInput(
-	ctx context.Context,
-	rawArgs map[string]interface{},
-) (model.AdminLoginInput, error) {
-	// We won't call the directive if the argument is null.
-	// Set call_argument_directives_with_null to true to call directives
-	// even if the argument is null.
-	_, ok := rawArgs["input"]
-	if !ok {
-		var zeroVal model.AdminLoginInput
-		return zeroVal, nil
-	}
-
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNAdminLoginInput2karafenland_backendᚋgraphᚋmodelᚐAdminLoginInput(ctx, tmp)
-	}
-
-	var zeroVal model.AdminLoginInput
-	return zeroVal, nil
-}
-
-func (ec *executionContext) field_Mutation_adminResetPassword_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
-	var err error
-	args := map[string]interface{}{}
-	arg0, err := ec.field_Mutation_adminResetPassword_argsInput(ctx, rawArgs)
-	if err != nil {
-		return nil, err
-	}
-	args["input"] = arg0
-	return args, nil
-}
-func (ec *executionContext) field_Mutation_adminResetPassword_argsInput(
-	ctx context.Context,
-	rawArgs map[string]interface{},
-) (model.ResetPasswordRequestInput, error) {
-	// We won't call the directive if the argument is null.
-	// Set call_argument_directives_with_null to true to call directives
-	// even if the argument is null.
-	_, ok := rawArgs["input"]
-	if !ok {
-		var zeroVal model.ResetPasswordRequestInput
-		return zeroVal, nil
-	}
-
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNResetPasswordRequestInput2karafenland_backendᚋgraphᚋmodelᚐResetPasswordRequestInput(ctx, tmp)
-	}
-
-	var zeroVal model.ResetPasswordRequestInput
-	return zeroVal, nil
-}
-
-func (ec *executionContext) field_Mutation_adminVerifyOtpForResetPassword_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
-	var err error
-	args := map[string]interface{}{}
-	arg0, err := ec.field_Mutation_adminVerifyOtpForResetPassword_argsInput(ctx, rawArgs)
-	if err != nil {
-		return nil, err
-	}
-	args["input"] = arg0
-	return args, nil
-}
-func (ec *executionContext) field_Mutation_adminVerifyOtpForResetPassword_argsInput(
-	ctx context.Context,
-	rawArgs map[string]interface{},
-) (model.VerifyOtpForResetPasswordRequestInput, error) {
-	// We won't call the directive if the argument is null.
-	// Set call_argument_directives_with_null to true to call directives
-	// even if the argument is null.
-	_, ok := rawArgs["input"]
-	if !ok {
-		var zeroVal model.VerifyOtpForResetPasswordRequestInput
-		return zeroVal, nil
-	}
-
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNVerifyOtpForResetPasswordRequestInput2karafenland_backendᚋgraphᚋmodelᚐVerifyOtpForResetPasswordRequestInput(ctx, tmp)
-	}
-
-	var zeroVal model.VerifyOtpForResetPasswordRequestInput
 	return zeroVal, nil
 }
 
@@ -3409,6 +3232,50 @@ func (ec *executionContext) _AdminLoginResponse_photo(ctx context.Context, field
 }
 
 func (ec *executionContext) fieldContext_AdminLoginResponse_photo(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AdminLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AdminLoginResponse_role(ctx context.Context, field graphql.CollectedField, obj *model.AdminLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AdminLoginResponse_role(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Role, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AdminLoginResponse_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AdminLoginResponse",
 		Field:      field,
@@ -5593,6 +5460,50 @@ func (ec *executionContext) fieldContext_EmployeeLoginResponse_token(_ context.C
 	return fc, nil
 }
 
+func (ec *executionContext) _EmployeeLoginResponse_role(ctx context.Context, field graphql.CollectedField, obj *model.EmployeeLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_EmployeeLoginResponse_role(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Role, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_EmployeeLoginResponse_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "EmployeeLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Employees_id(ctx context.Context, field graphql.CollectedField, obj *model.Employees) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Employees_id(ctx, field)
 	if err != nil {
@@ -6221,6 +6132,8 @@ func (ec *executionContext) fieldContext_Mutation_employeeLogin(ctx context.Cont
 				return ec.fieldContext_EmployeeLoginResponse_photo(ctx, field)
 			case "token":
 				return ec.fieldContext_EmployeeLoginResponse_token(ctx, field)
+			case "role":
+				return ec.fieldContext_EmployeeLoginResponse_role(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type EmployeeLoginResponse", field.Name)
 		},
@@ -6593,75 +6506,6 @@ func (ec *executionContext) fieldContext_Mutation_resendOtp(ctx context.Context,
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutation_adminLogin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_Mutation_adminLogin(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
-		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().AdminLogin(rctx, fc.Args["input"].(model.AdminLoginInput))
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(*model.AdminLoginResponse)
-	fc.Result = res
-	return ec.marshalNAdminLoginResponse2ᚖkarafenland_backendᚋgraphᚋmodelᚐAdminLoginResponse(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_Mutation_adminLogin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_AdminLoginResponse_id(ctx, field)
-			case "firstName":
-				return ec.fieldContext_AdminLoginResponse_firstName(ctx, field)
-			case "lastName":
-				return ec.fieldContext_AdminLoginResponse_lastName(ctx, field)
-			case "email":
-				return ec.fieldContext_AdminLoginResponse_email(ctx, field)
-			case "photo":
-				return ec.fieldContext_AdminLoginResponse_photo(ctx, field)
-			case "token":
-				return ec.fieldContext_AdminLoginResponse_token(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type AdminLoginResponse", field.Name)
-		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_adminLogin_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
-	}
-	return fc, nil
-}
-
 func (ec *executionContext) _Mutation_adminEditProfile(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_adminEditProfile(ctx, field)
 	if err != nil {
@@ -6715,183 +6559,6 @@ func (ec *executionContext) fieldContext_Mutation_adminEditProfile(ctx context.C
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_adminEditProfile_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Mutation_adminForgotPassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_Mutation_adminForgotPassword(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
-		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().AdminForgotPassword(rctx, fc.Args["input"].(model.ForgotPasswordRequestInput))
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(*model.Response)
-	fc.Result = res
-	return ec.marshalNResponse2ᚖkarafenland_backendᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_Mutation_adminForgotPassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "message":
-				return ec.fieldContext_Response_message(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
-		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_adminForgotPassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Mutation_adminVerifyOtpForResetPassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_Mutation_adminVerifyOtpForResetPassword(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
-		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().AdminVerifyOtpForResetPassword(rctx, fc.Args["input"].(model.VerifyOtpForResetPasswordRequestInput))
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(*model.Response)
-	fc.Result = res
-	return ec.marshalNResponse2ᚖkarafenland_backendᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_Mutation_adminVerifyOtpForResetPassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "message":
-				return ec.fieldContext_Response_message(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
-		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_adminVerifyOtpForResetPassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Mutation_adminResetPassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_Mutation_adminResetPassword(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
-		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().AdminResetPassword(rctx, fc.Args["input"].(model.ResetPasswordRequestInput))
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(*model.Response)
-	fc.Result = res
-	return ec.marshalNResponse2ᚖkarafenland_backendᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_Mutation_adminResetPassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "message":
-				return ec.fieldContext_Response_message(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
-		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_adminResetPassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -8515,6 +8182,8 @@ func (ec *executionContext) fieldContext_Query_employee(_ context.Context, field
 				return ec.fieldContext_EmployeeLoginResponse_photo(ctx, field)
 			case "token":
 				return ec.fieldContext_EmployeeLoginResponse_token(ctx, field)
+			case "role":
+				return ec.fieldContext_EmployeeLoginResponse_role(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type EmployeeLoginResponse", field.Name)
 		},
@@ -8571,6 +8240,8 @@ func (ec *executionContext) fieldContext_Query_admin(_ context.Context, field gr
 				return ec.fieldContext_AdminLoginResponse_email(ctx, field)
 			case "photo":
 				return ec.fieldContext_AdminLoginResponse_photo(ctx, field)
+			case "role":
+				return ec.fieldContext_AdminLoginResponse_role(ctx, field)
 			case "token":
 				return ec.fieldContext_AdminLoginResponse_token(ctx, field)
 			}
@@ -11670,40 +11341,6 @@ func (ec *executionContext) fieldContext_bottleDetails_name(_ context.Context, f
 
 // region    **************************** input.gotpl *****************************
 
-func (ec *executionContext) unmarshalInputAdminLoginInput(ctx context.Context, obj interface{}) (model.AdminLoginInput, error) {
-	var it model.AdminLoginInput
-	asMap := map[string]interface{}{}
-	for k, v := range obj.(map[string]interface{}) {
-		asMap[k] = v
-	}
-
-	fieldsInOrder := [...]string{"email", "password"}
-	for _, k := range fieldsInOrder {
-		v, ok := asMap[k]
-		if !ok {
-			continue
-		}
-		switch k {
-		case "email":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("email"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Email = data
-		case "password":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("password"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Password = data
-		}
-	}
-
-	return it, nil
-}
-
 func (ec *executionContext) unmarshalInputBottleRequestInput(ctx context.Context, obj interface{}) (model.BottleRequestInput, error) {
 	var it model.BottleRequestInput
 	asMap := map[string]interface{}{}
@@ -12459,6 +12096,11 @@ func (ec *executionContext) _AdminLoginResponse(ctx context.Context, sel ast.Sel
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "role":
+			out.Values[i] = ec._AdminLoginResponse_role(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "token":
 			out.Values[i] = ec._AdminLoginResponse_token(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -13072,6 +12714,11 @@ func (ec *executionContext) _EmployeeLoginResponse(ctx context.Context, sel ast.
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "role":
+			out.Values[i] = ec._EmployeeLoginResponse_role(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -13321,37 +12968,9 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "adminLogin":
-			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_adminLogin(ctx, field)
-			})
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "adminEditProfile":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_adminEditProfile(ctx, field)
-			})
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "adminForgotPassword":
-			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_adminForgotPassword(ctx, field)
-			})
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "adminVerifyOtpForResetPassword":
-			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_adminVerifyOtpForResetPassword(ctx, field)
-			})
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "adminResetPassword":
-			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_adminResetPassword(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -14601,11 +14220,6 @@ func (ec *executionContext) _bottleDetails(ctx context.Context, sel ast.Selectio
 // endregion **************************** object.gotpl ****************************
 
 // region    ***************************** type.gotpl *****************************
-
-func (ec *executionContext) unmarshalNAdminLoginInput2karafenland_backendᚋgraphᚋmodelᚐAdminLoginInput(ctx context.Context, v interface{}) (model.AdminLoginInput, error) {
-	res, err := ec.unmarshalInputAdminLoginInput(ctx, v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
 
 func (ec *executionContext) marshalNAdminLoginResponse2karafenland_backendᚋgraphᚋmodelᚐAdminLoginResponse(ctx context.Context, sel ast.SelectionSet, v model.AdminLoginResponse) graphql.Marshaler {
 	return ec._AdminLoginResponse(ctx, sel, &v)
