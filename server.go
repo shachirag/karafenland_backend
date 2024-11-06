@@ -63,7 +63,14 @@ func main() {
 		)
 
 		if authRequiredOperations[opName] {
-			middleware.ValidateJWT(srv).ServeHTTP(w, r)
+			isEmployeeOperation := getEmployeeOperations()[opName]
+			jwtValidatedHandler := middleware.ValidateJWT(srv)
+			if isEmployeeOperation {
+				handler := middleware.EmployeeDeletedMiddleware(db, jwtValidatedHandler)
+				handler.ServeHTTP(w, r)
+			} else {
+				jwtValidatedHandler.ServeHTTP(w, r)
+			}
 		} else {
 			srv.ServeHTTP(w, r)
 		}
@@ -110,29 +117,29 @@ func getEmployeeOperations() map[string]bool {
 
 func getAdminOperations() map[string]bool {
 	return map[string]bool{
-		"AdminChangePassword":            true,
-		"Admin":                          true,
-		"AdminEditProfile":               true,
-		"AddBottle":                      true,
-		"GetBottle":                      true,
-		"GetAllBottles":                  true,
-		"DeleteBottle":                   true,
-		"EditBottle":                     true,
-		"AddDrink":                       true,
-		"DeleteDrink":                    true,
-		"GetDrink":                       true,
-		"GetAllDrinks":                   true,
-		"EditDrink":                      true,
-		"AddEmployee":                    true,
-		"DeleteEmployee":                 true,
-		"GetEmployee":                    true,
-		"GetAllEmployees":                true,
-		"EditEmployee":                   true,
-		"GetDashboardData":               true,
-		"GetAllCounters":                 true,
-		"GetOrdersByCounter":             true,
-		"GetOrderDetail":                 true,
-		"GetOrderData":                   true,
-		"GetOrderSales":                  true,
+		"AdminChangePassword": true,
+		"Admin":               true,
+		"AdminEditProfile":    true,
+		"AddBottle":           true,
+		"GetBottle":           true,
+		"GetAllBottles":       true,
+		"DeleteBottle":        true,
+		"EditBottle":          true,
+		"AddDrink":            true,
+		"DeleteDrink":         true,
+		"GetDrink":            true,
+		"GetAllDrinks":        true,
+		"EditDrink":           true,
+		"AddEmployee":         true,
+		"DeleteEmployee":      true,
+		"GetEmployee":         true,
+		"GetAllEmployees":     true,
+		"EditEmployee":        true,
+		"GetDashboardData":    true,
+		"GetAllCounters":      true,
+		"GetOrdersByCounter":  true,
+		"GetOrderDetail":      true,
+		"GetOrderData":        true,
+		"GetOrderSales":       true,
 	}
 }
