@@ -18,7 +18,7 @@ func Admin(ctx context.Context, db *database.DB) (*model.AdminLoginResponse, err
 
 	adminData, err := utils.ExtractAdminFromContext(ctx, db)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to get admin")
+		return nil, gqlerror.Errorf("Failed to extract admin from context")
 	}
 
 	filter := bson.M{

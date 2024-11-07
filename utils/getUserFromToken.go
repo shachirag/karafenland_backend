@@ -63,7 +63,7 @@ func ExtractAdminFromContext(ctx context.Context, db *database.DB) (*entity.Admi
 	}
 
 	var admin entity.AdminEntity
-	adminColl := db.GetCollection("employee")
+	adminColl := db.GetCollection("admin")
 	err = adminColl.FindOne(ctx, bson.M{"_id": adminID}).Decode(&admin)
 	if err != nil {
 		return nil, gqlerror.Errorf("failed to fetch admin details: " + err.Error())
