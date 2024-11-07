@@ -56,13 +56,14 @@ func AddEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		}
 	}
 
-	var hashedPassword string
+	var hashedPassword, plainTextPassword string
 	if data.CounterAssigned != nil {
 		password := make([]byte, 8)
 		for i := range password {
 			password[i] = charset[rand.Intn(len(charset))]
 		}
 
+		plainTextPassword = string(password)
 		hashedBytes, err := bcrypt.GenerateFromPassword(password, bcrypt.DefaultCost)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to hash password")
@@ -94,7 +95,7 @@ func AddEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 	}
 
 	if data.CounterAssigned != nil {
-		_, err = utils.SendPasswordEmail(sesClient, smallEmail, hashedPassword, data.FirstName+" "+data.LastName)
+		_, err = utils.SendPasswordEmail(sesClient, smallEmail, plainTextPassword, data.FirstName+" "+data.LastName)
 		if err != nil {
 			return nil, gqlerror.Errorf("Internal server error while sending the email")
 		}

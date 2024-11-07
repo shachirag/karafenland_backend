@@ -55,12 +55,14 @@ func EditEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, e
 		photoURL = input.OldPhoto
 	}
 
-	var hashedPassword string
+	var hashedPassword, plainTextPassword string
 	if input.CounterAssigned != nil && *input.CounterAssigned != *employee.CounterAssigned {
 		password := make([]byte, 8)
 		for i := range password {
 			password[i] = charset[rand.Intn(len(charset))]
 		}
+
+		plainTextPassword = string(password)
 
 		hashedBytes, err := bcrypt.GenerateFromPassword(password, bcrypt.DefaultCost)
 		if err != nil {
@@ -125,7 +127,7 @@ func EditEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, e
 	}
 
 	if input.CounterAssigned != nil && employee.CounterAssigned != input.CounterAssigned {
-		_, err = utils.SendPasswordEmail(sesClient, employee.Email, hashedPassword, employee.FirstName+" "+employee.LastName)
+		_, err = utils.SendPasswordEmail(sesClient, employee.Email, plainTextPassword, employee.FirstName+" "+employee.LastName)
 		if err != nil {
 			return nil, gqlerror.Errorf("Internal server error while sending the email")
 		}
