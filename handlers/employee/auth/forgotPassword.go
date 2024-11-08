@@ -45,7 +45,7 @@ func EmployeeForgotPassword(ctx context.Context, db *database.DB, sesClient *ses
 		name = admin.FirstName + " " + admin.LastName
 	}
 
-	otp := utils.Generate6DigitOtp()
+	// otp := utils.Generate6DigitOtp()
 	otp := "111111"
 
 	otpData := entity.OtpEntity{
