@@ -2,7 +2,7 @@ scalar Upload
 
 extend type Query {
   admin: AdminLoginResponse!
-  adminCognito: Response!
+ # adminCognito: Response!
 }
 
 extend type Mutation {
