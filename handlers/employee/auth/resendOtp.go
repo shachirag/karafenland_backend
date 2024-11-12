@@ -43,8 +43,10 @@ func ResendOtp(ctx context.Context, db *database.DB, sesClient *ses.Client, inpu
 	otpData.CreatedAt = time.Now().UTC()
 
 	update := bson.M{
-		"otp":       newOtp,
-		"createdAt": otpData.CreatedAt,
+		"$set": bson.M{
+			"otp":       newOtp,
+			"createdAt": otpData.CreatedAt,
+		},
 	}
 
 	_, err = otpColl.UpdateOne(ctx, filter, update)
