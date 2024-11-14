@@ -131,6 +131,10 @@ func EditEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, e
 		if err != nil {
 			return nil, gqlerror.Errorf("Internal server error while sending the email")
 		}
+		// err = utils.SendEmployeePasswordEmailInZepto(employee.Email, employee.FirstName+" "+employee.LastName, plainTextPassword)
+		// if err != nil {
+		// 	return nil, gqlerror.Errorf("Internal server error while sending the email")
+		// }
 	}
 
 	return &model.Response{

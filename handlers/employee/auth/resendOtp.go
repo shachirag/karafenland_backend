@@ -54,10 +54,15 @@ func ResendOtp(ctx context.Context, db *database.DB, sesClient *ses.Client, inpu
 		return nil, gqlerror.Errorf("failed to update otp")
 	}
 
-	_, err = utils.SendForgotPasswordEmail(sesClient, input.Email, newOtp, "User")
+	_, err = utils.SendForgotPasswordEmail(sesClient, smallEmail, newOtp, "User")
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}
+
+	// err = utils.SendForgotPasswordEmailInZepto(smallEmail, "User", newOtp)
+	// if err != nil {
+	// 	return nil, gqlerror.Errorf("Internal server error while sending the email")
+	// }
 
 	return &model.Response{
 		Message: "password resent successfully",

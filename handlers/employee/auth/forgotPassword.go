@@ -60,10 +60,15 @@ func EmployeeForgotPassword(ctx context.Context, db *database.DB, sesClient *ses
 		return nil, gqlerror.Errorf("failed to store otp in database")
 	}
 
-	_, err = utils.SendForgotPasswordEmail(sesClient, employee.Email, otp, name)
+	_, err = utils.SendForgotPasswordEmail(sesClient, smallEmail, otp, name)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}
+
+	// err = utils.SendForgotPasswordEmailInZepto(smallEmail, name, otp)
+	// if err != nil {
+	// 	return nil, gqlerror.Errorf("Internal server error while sending the email")
+	// }
 
 	return &model.Response{
 		Message: "Otp Sent Successfully",
