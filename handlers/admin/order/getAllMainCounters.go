@@ -45,7 +45,7 @@ func GetAllCounters(ctx context.Context, db *database.DB, date string) ([]*model
 	defer cursor.Close(ctx)
 
 	var orderData []*model.AllCounters
-	seenCounters := make(map[string]struct{}) 
+	seenCounters := make(map[string]struct{})
 
 	for cursor.Next(ctx) {
 		var order entity.OrderEntity
@@ -55,15 +55,14 @@ func GetAllCounters(ctx context.Context, db *database.DB, date string) ([]*model
 
 		counterKey := order.CounterDetails.CounterName
 
-	
 		if _, exists := seenCounters[counterKey]; !exists {
 			orderData = append(orderData, &model.AllCounters{
-				EmployeeID:    order.ID.Hex(),
+				EmployeeID:    order.CounterDetails.EmployeeID.Hex(),
 				EmployeeEmail: order.CounterDetails.EmployeeEmail,
 				EmployeeName:  order.CounterDetails.EmployeeName,
 				CounterName:   order.CounterDetails.CounterName,
 			})
-			seenCounters[counterKey] = struct{}{} 
+			seenCounters[counterKey] = struct{}{}
 		}
 	}
 

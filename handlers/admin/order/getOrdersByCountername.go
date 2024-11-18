@@ -2,7 +2,6 @@ package order
 
 import (
 	"context"
-	"fmt"
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
@@ -111,7 +110,6 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, employeeId string,
 			items = append(items, convertedItems)
 		}
 
-		fmt.Println("115")
 		orderData = append(orderData, &model.Orders{
 			ID:            order.ID.Hex(),
 			OrderID:       order.OrderID,
