@@ -12,9 +12,11 @@ input OrderRequestInput {
 input BottlesReq {
   id: ID!
   Quantity: Int!
+  itemPrice: Float!
 }
 
 input DrinksReq {
   id: ID!
   Quantity: Int!
+  itemPrice: Float!
 }

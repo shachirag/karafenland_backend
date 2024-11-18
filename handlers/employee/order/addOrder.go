@@ -74,6 +74,8 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 
 	for i, bottle := range bottles {
 		quantity := data.Bottles[i].Quantity
+		itemPrice := data.Bottles[i].ItemPrice
+		
 		item := entity.Item{
 			ID:       primitive.NewObjectID(),
 			Quantity: int32(quantity),
@@ -83,7 +85,7 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 				Name: bottle.Name,
 			},
 			ItemPrice: entity.ItemPrice{
-				TotalPrice: float64(bottle.Price),
+				TotalPrice: itemPrice,
 			},
 		}
 		items = append(items, item)
@@ -91,6 +93,8 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 
 	for i, drink := range drinks {
 		quantity := data.Drinks[i].Quantity
+		itemPrice := data.Drinks[i].ItemPrice
+
 		item := entity.Item{
 			ID:       primitive.NewObjectID(),
 			Quantity: int32(quantity),
@@ -101,7 +105,7 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 				Image: drink.Image,
 			},
 			ItemPrice: entity.ItemPrice{
-				TotalPrice: float64(drink.Price),
+				TotalPrice: itemPrice,
 			},
 		}
 		items = append(items, item)

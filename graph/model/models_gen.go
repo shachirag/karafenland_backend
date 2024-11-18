@@ -56,8 +56,9 @@ type BottlesListing struct {
 }
 
 type BottlesReq struct {
-	ID       string `json:"id"`
-	Quantity int    `json:"Quantity"`
+	ID        string  `json:"id"`
+	Quantity  int     `json:"Quantity"`
+	ItemPrice float64 `json:"itemPrice"`
 }
 
 type ChangePasswordRequestInput struct {
@@ -103,8 +104,9 @@ type DrinksListing struct {
 }
 
 type DrinksReq struct {
-	ID       string `json:"id"`
-	Quantity int    `json:"Quantity"`
+	ID        string  `json:"id"`
+	Quantity  int     `json:"Quantity"`
+	ItemPrice float64 `json:"itemPrice"`
 }
 
 type EditAdminProfileSignupInput struct {

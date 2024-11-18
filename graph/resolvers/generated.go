@@ -1805,11 +1805,13 @@ input OrderRequestInput {
 input BottlesReq {
   id: ID!
   Quantity: Int!
+  itemPrice: Float!
 }
 
 input DrinksReq {
   id: ID!
   Quantity: Int!
+  itemPrice: Float!
 }
 `, BuiltIn: false},
 	{Name: "../schema/employee/home.graphqls", Input: `extend type Query {
@@ -11332,7 +11334,7 @@ func (ec *executionContext) unmarshalInputBottlesReq(ctx context.Context, obj in
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "Quantity"}
+	fieldsInOrder := [...]string{"id", "Quantity", "itemPrice"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -11353,6 +11355,13 @@ func (ec *executionContext) unmarshalInputBottlesReq(ctx context.Context, obj in
 				return it, err
 			}
 			it.Quantity = data
+		case "itemPrice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("itemPrice"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ItemPrice = data
 		}
 	}
 
@@ -11455,7 +11464,7 @@ func (ec *executionContext) unmarshalInputDrinksReq(ctx context.Context, obj int
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "Quantity"}
+	fieldsInOrder := [...]string{"id", "Quantity", "itemPrice"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -11476,6 +11485,13 @@ func (ec *executionContext) unmarshalInputDrinksReq(ctx context.Context, obj int
 				return it, err
 			}
 			it.Quantity = data
+		case "itemPrice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("itemPrice"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ItemPrice = data
 		}
 	}
 
