@@ -13,7 +13,7 @@ func SendEmployeePasswordEmailInZepto(email string, name string, password string
 
 	emailData := Email{
 		From: EmailFrom{
-			Address: "mail@abbsi.ai",
+			Address: "noreply@karaffenland.de",
 			Name:    "Karaffenland",
 		},
 		To: []EmailTo{{

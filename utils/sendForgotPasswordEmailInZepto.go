@@ -12,7 +12,7 @@ func SendForgotPasswordEmailInZepto(email string, name string, otp string) error
 
 	emailData := Email{
 		From: EmailFrom{
-			Address: "mail@karaffenland.de",
+			Address: "noreply@karaffenland.de",
 			Name:    "Karaffenland",
 		},
 		To: []EmailTo{{
