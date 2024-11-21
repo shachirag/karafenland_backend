@@ -127,14 +127,10 @@ func EditEmployee(ctx context.Context, db *database.DB, sesClient *ses.Client, e
 	}
 
 	if input.CounterAssigned != nil && employee.CounterAssigned != input.CounterAssigned {
-		_, err = utils.SendPasswordEmail(sesClient, employee.Email, plainTextPassword, employee.FirstName+" "+employee.LastName)
+		err = utils.SendEmployeePasswordEmailInZepto(employee.Email, employee.FirstName+" "+employee.LastName, plainTextPassword)
 		if err != nil {
 			return nil, gqlerror.Errorf("Internal server error while sending the email")
 		}
-		// err = utils.SendEmployeePasswordEmailInZepto(employee.Email, employee.FirstName+" "+employee.LastName, plainTextPassword)
-		// if err != nil {
-		// 	return nil, gqlerror.Errorf("Internal server error while sending the email")
-		// }
 	}
 
 	return &model.Response{

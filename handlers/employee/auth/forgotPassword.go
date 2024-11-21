@@ -45,8 +45,8 @@ func EmployeeForgotPassword(ctx context.Context, db *database.DB, sesClient *ses
 		name = admin.FirstName + " " + admin.LastName
 	}
 
-	// otp := utils.Generate6DigitOtp()
-	otp := "111111"
+	otp := utils.Generate6DigitOtp()
+	// otp := "111111"
 
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
@@ -59,11 +59,6 @@ func EmployeeForgotPassword(ctx context.Context, db *database.DB, sesClient *ses
 	if err != nil {
 		return nil, gqlerror.Errorf("failed to store otp in database")
 	}
-
-	// _, err = utils.SendForgotPasswordEmail(sesClient, smallEmail, otp, name)
-	// if err != nil {
-	// 	return nil, gqlerror.Errorf("Internal server error while sending the email")
-	// }
 
 	err = utils.SendForgotPasswordEmailInZepto(smallEmail, name, otp)
 	if err != nil {

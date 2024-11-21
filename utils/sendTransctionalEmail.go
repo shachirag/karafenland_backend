@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"os"
 )
@@ -15,10 +15,7 @@ func SendTransactionalEmail(emailData Email) error {
 		return fmt.Errorf("Failed to marshal email data: %s", err)
 	}
 
-	fmt.Println("Request JSON:")
-	fmt.Println(string(jsonData))
-
-	req, err := http.NewRequest("POST", "https://api.zeptomail.com/v1.1/email", bytes.NewBuffer(jsonData))
+	req, err := http.NewRequest("POST", "https://api.zeptomail.eu/v1.1/email", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return fmt.Errorf("Failed to create HTTP request: %s", err)
 	}
@@ -27,14 +24,11 @@ func SendTransactionalEmail(emailData Email) error {
 	if zeptomailToken == "" {
 		return fmt.Errorf("ZeptoMail token is not set in environment variables")
 	}
-	fmt.Println(zeptomailToken)
+
 	req.Header.Set("Authorization", "Zoho-enczapikey "+zeptomailToken)
+    req.Header.Set("Content-Type", "application/json")
+    req.Header.Set("Accept", "application/json")
 
-	req.Header.Set("Content-Type", "application/json")
-
-	reqHeaders, _ := json.Marshal(req.Header)
-	fmt.Println("Request Headers:")
-	fmt.Println(string(reqHeaders))
 	client := http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -42,17 +36,13 @@ func SendTransactionalEmail(emailData Email) error {
 	}
 	defer resp.Body.Close()
 
-	respBody, err := ioutil.ReadAll(resp.Body)
+	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return fmt.Errorf("failed to read response body: %s", err)
 	}
 
-	// Log the response JSON
-	fmt.Println("Response JSON:")
-	fmt.Println(string(respBody))
-
-	if resp.StatusCode != http.StatusCreated {
-		return fmt.Errorf("Received non-200 status code: %d", resp.StatusCode)
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
+		return fmt.Errorf("Received non-200 status code: %d, Response: %s", resp.StatusCode, string(respBody))
 	}
 
 	return nil
