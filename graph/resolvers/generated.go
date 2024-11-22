@@ -1650,15 +1650,15 @@ type Employees {
   getOrderSales(interval: String!): [OrderSalesForLineGraph!]!
 }
 
-type OrderDataForLineGraph {
-  date: String!
-  totalOrders: Int!
-}
-
 type OrderSalesForLineGraph {
   date: String!
-  totalBottlesSales: Float!
-  totalDrinksSales: Float!
+  totalBottlesSales: Float
+  totalDrinksSales: Float
+}
+
+type OrderDataForLineGraph {
+  date: String!
+  totalOrders: Int
 }
 
 type OrderDetail {
@@ -7095,14 +7095,11 @@ func (ec *executionContext) _OrderDataForLineGraph_totalOrders(ctx context.Conte
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(int)
+	res := resTmp.(*int)
 	fc.Result = res
-	return ec.marshalNInt2int(ctx, field.Selections, res)
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_OrderDataForLineGraph_totalOrders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7413,14 +7410,11 @@ func (ec *executionContext) _OrderSalesForLineGraph_totalBottlesSales(ctx contex
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(float64)
+	res := resTmp.(*float64)
 	fc.Result = res
-	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+	return ec.marshalOFloat2ᚖfloat64(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_OrderSalesForLineGraph_totalBottlesSales(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7457,14 +7451,11 @@ func (ec *executionContext) _OrderSalesForLineGraph_totalDrinksSales(ctx context
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(float64)
+	res := resTmp.(*float64)
 	fc.Result = res
-	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+	return ec.marshalOFloat2ᚖfloat64(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_OrderSalesForLineGraph_totalDrinksSales(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -13031,9 +13022,6 @@ func (ec *executionContext) _OrderDataForLineGraph(ctx context.Context, sel ast.
 			}
 		case "totalOrders":
 			out.Values[i] = ec._OrderDataForLineGraph_totalOrders(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -13134,14 +13122,8 @@ func (ec *executionContext) _OrderSalesForLineGraph(ctx context.Context, sel ast
 			}
 		case "totalBottlesSales":
 			out.Values[i] = ec._OrderSalesForLineGraph_totalBottlesSales(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "totalDrinksSales":
 			out.Values[i] = ec._OrderSalesForLineGraph_totalDrinksSales(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -15328,6 +15310,38 @@ func (ec *executionContext) unmarshalODrinksReq2ᚖkarafenland_backendᚋgraph�
 	}
 	res, err := ec.unmarshalInputDrinksReq(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalOFloat2ᚖfloat64(ctx context.Context, v interface{}) (*float64, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalFloatContext(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOFloat2ᚖfloat64(ctx context.Context, sel ast.SelectionSet, v *float64) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalFloatContext(*v)
+	return graphql.WrapContextMarshaler(ctx, res)
+}
+
+func (ec *executionContext) unmarshalOInt2ᚖint(ctx context.Context, v interface{}) (*int, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalInt(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.SelectionSet, v *int) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalInt(*v)
+	return res
 }
 
 func (ec *executionContext) unmarshalOString2ᚖstring(ctx context.Context, v interface{}) (*string, error) {

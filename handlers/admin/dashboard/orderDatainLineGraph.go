@@ -12,100 +12,47 @@ import (
 )
 
 func GetOrderData(ctx context.Context, db *database.DB, interval string) ([]*model.OrderDataForLineGraph, error) {
+	switch interval {
+	case "monthly":
+		return GetOrderDataMonthly(ctx, db)
+	case "all":
+		return GetOrderDataAll(ctx, db)
+	case "yearly":
+		return GetOrderDataYearly(ctx, db)
+	default:
+		return nil, fmt.Errorf("invalid interval: %s", interval)
+	}
+}
+
+
+func GetOrderDataMonthly(ctx context.Context, db *database.DB) ([]*model.OrderDataForLineGraph, error) {
 	ordersCollection := db.GetCollection("order")
 	now := time.Now().UTC()
 
-	var matchStage bson.D
-	switch interval {
-	case "weekly":
-		startOfWeek := now.AddDate(0, 0, -6) 
-		endOfWeek := now.AddDate(0, 0, 1)  
+	startOfMonth := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+	endOfMonth := startOfMonth.AddDate(0, 1, 0)
 
-		matchStage = bson.D{
-			{Key: "$match", Value: bson.D{
-				{Key: "createdAt", Value: bson.D{
-					{Key: "$gte", Value: startOfWeek},
-					{Key: "$lt", Value: endOfWeek},
-				}},
+	matchStage := bson.D{
+		{Key: "$match", Value: bson.D{
+			{Key: "createdAt", Value: bson.D{
+				{Key: "$gte", Value: startOfMonth},
+				{Key: "$lt", Value: endOfMonth},
+			}}}}}
+
+	groupStage := bson.D{
+		{Key: "$group", Value: bson.D{
+			{Key: "_id", Value: bson.D{
+				{Key: "day", Value: bson.D{{Key: "$dayOfMonth", Value: "$createdAt"}}},
 			}},
-		}
-
-	case "monthly":
-		startOfMonth := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
-		endOfMonth := startOfMonth.AddDate(0, 1, 0)
-
-		matchStage = bson.D{
-			{Key: "$match", Value: bson.D{
-				{Key: "createdAt", Value: bson.D{
-					{Key: "$gte", Value: startOfMonth},
-					{Key: "$lt", Value: endOfMonth},
-				}},
-			}},
-		}
-
-	case "yearly":
-		startOfYear := time.Date(now.Year(), 1, 1, 0, 0, 0, 0, now.Location())
-		endOfYear := startOfYear.AddDate(1, 0, 0) 
-
-		matchStage = bson.D{
-			{Key: "$match", Value: bson.D{
-				{Key: "createdAt", Value: bson.D{
-					{Key: "$gte", Value: startOfYear},
-					{Key: "$lt", Value: endOfYear},
-				}},
-			}},
-		}
-	}
-
-	var groupStage bson.D
-	switch interval {
-	case "weekly", "monthly":
-		groupStage = bson.D{
-			{Key: "$group", Value: bson.D{
-				{Key: "_id", Value: bson.D{
-					{Key: "year", Value: bson.D{{Key: "$year", Value: "$createdAt"}}},
-					{Key: "month", Value: bson.D{{Key: "$month", Value: "$createdAt"}}},
-					{Key: "day", Value: bson.D{{Key: "$dayOfMonth", Value: "$createdAt"}}},
-				}},
-				{Key: "totalOrders", Value: bson.D{{Key: "$sum", Value: 1}}},
-			}},
-		}
-
-	case "yearly":
-		groupStage = bson.D{
-			{Key: "$group", Value: bson.D{
-				{Key: "_id", Value: bson.D{
-					{Key: "year", Value: bson.D{{Key: "$year", Value: "$createdAt"}}},
-					{Key: "month", Value: bson.D{{Key: "$month", Value: "$createdAt"}}},
-				}},
-				{Key: "totalOrders", Value: bson.D{{Key: "$sum", Value: 1}}},
-			}},
-		}
-
-	case "all":
-		groupStage = bson.D{
-			{Key: "$group", Value: bson.D{
-				{Key: "_id", Value: bson.D{
-					{Key: "year", Value: bson.D{{Key: "$year", Value: "$createdAt"}}},
-				}},
-				{Key: "totalOrders", Value: bson.D{{Key: "$sum", Value: 1}}},
-			}},
-		}
-	}
+			{Key: "totalOrders", Value: bson.D{{Key: "$sum", Value: 1}}},
+		}}}
 
 	sortStage := bson.D{
 		{Key: "$sort", Value: bson.D{
-			{Key: "_id.year", Value: 1},
-			{Key: "_id.month", Value: 1},
 			{Key: "_id.day", Value: 1},
-		}},
-	}
+		}}}
 
-	var pipeline mongo.Pipeline
-	if interval != "all" {
-		pipeline = append(pipeline, matchStage)
-	}
-	pipeline = append(pipeline, groupStage, sortStage)
+	pipeline := mongo.Pipeline{matchStage, groupStage, sortStage}
 
 	cursor, err := ordersCollection.Aggregate(ctx, pipeline)
 	if err != nil {
@@ -113,39 +60,212 @@ func GetOrderData(ctx context.Context, db *database.DB, interval string) ([]*mod
 	}
 	defer cursor.Close(ctx)
 
-	var results []*model.OrderDataForLineGraph
+	results := make(map[int]int)
 	for cursor.Next(ctx) {
 		var result struct {
-			ID          bson.M `bson:"_id"`
-			TotalOrders int    `bson:"totalOrders"`
+			ID          struct{ Day int } `bson:"_id"`
+			TotalOrders int               `bson:"totalOrders"`
 		}
 
 		if err := cursor.Decode(&result); err != nil {
 			return nil, err
 		}
 
-		var date string
-		switch interval {
-		case "weekly", "monthly":
-			day := result.ID["day"].(int32)
-			month := result.ID["month"].(int32)
-			year := result.ID["year"].(int32)
-			date = fmt.Sprintf("%02d-%02d-%d", day, month, year)
+		results[result.ID.Day] = result.TotalOrders
+	}
 
-		case "yearly":
-			month := time.Month(result.ID["month"].(int32))
-			date = month.String()
+	var finalResults []*model.OrderDataForLineGraph
+	daysInMonth := endOfMonth.AddDate(0, 0, -1).Day()
 
-		case "all":
-			year := result.ID["year"].(int32)
-			date = fmt.Sprintf("%d", year)
+	for day := 1; day <= daysInMonth; day++ {
+		dayDate := time.Date(now.Year(), now.Month(), day, 0, 0, 0, 0, now.Location())
+		dayString := dayDate.Format("2 Jan")
+
+		if day < now.Day() { // Past dates
+			totalOrders := results[day]
+			totalOrdersPtr := new(int)
+			*totalOrdersPtr = totalOrders
+			finalResults = append(finalResults, &model.OrderDataForLineGraph{
+				Date:        dayString,
+				TotalOrders: totalOrdersPtr,
+			})
+		} else if day == now.Day() { 
+			totalOrders := results[day]
+			totalOrdersPtr := new(int)
+			*totalOrdersPtr = totalOrders
+			finalResults = append(finalResults, &model.OrderDataForLineGraph{
+				Date:        dayString,
+				TotalOrders: totalOrdersPtr,
+			})
+		} else { 
+			finalResults = append(finalResults, &model.OrderDataForLineGraph{
+				Date:        dayString,
+				TotalOrders: nil,
+			})
+		}
+	}
+
+	return finalResults, cursor.Err()
+}
+
+
+func GetOrderDataAll(ctx context.Context, db *database.DB) ([]*model.OrderDataForLineGraph, error) {
+	ordersCollection := db.GetCollection("order")
+	now := time.Now().UTC()
+	currentYear := now.Year()
+
+	startYear := currentYear - 7
+	endYear := currentYear + 2
+
+	matchStage := bson.D{
+		{Key: "$match", Value: bson.D{
+			{Key: "createdAt", Value: bson.D{
+				{Key: "$gte", Value: time.Date(startYear, 1, 1, 0, 0, 0, 0, now.Location())},
+				{Key: "$lt", Value: time.Date(endYear+1, 1, 1, 0, 0, 0, 0, now.Location())},
+			}}}}}
+
+	groupStage := bson.D{
+		{Key: "$group", Value: bson.D{
+			{Key: "_id", Value: bson.D{
+				{Key: "year", Value: bson.D{{Key: "$year", Value: "$createdAt"}}},
+			}},
+			{Key: "totalOrders", Value: bson.D{{Key: "$sum", Value: 1}}},
+		}}}
+
+	sortStage := bson.D{
+		{Key: "$sort", Value: bson.D{
+			{Key: "_id.year", Value: 1},
+		}}}
+
+	pipeline := mongo.Pipeline{matchStage, groupStage, sortStage}
+
+	cursor, err := ordersCollection.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	results := make(map[int]int)
+	for cursor.Next(ctx) {
+		var result struct {
+			ID          struct{ Year int } `bson:"_id"`
+			TotalOrders int                `bson:"totalOrders"`
 		}
 
-		results = append(results, &model.OrderDataForLineGraph{
-			Date:        date,
-			TotalOrders: result.TotalOrders,
+		if err := cursor.Decode(&result); err != nil {
+			return nil, err
+		}
+
+		results[result.ID.Year] = result.TotalOrders
+	}
+
+	var finalResults []*model.OrderDataForLineGraph
+	for year := startYear; year <= endYear; year++ {
+		var totalOrdersPtr *int
+		if year < currentYear { 
+			totalOrders := results[year]
+			totalOrdersPtr = new(int)
+			*totalOrdersPtr = totalOrders
+		} else if year == currentYear { 
+			totalOrders := results[year]
+			totalOrdersPtr = new(int)
+			*totalOrdersPtr = totalOrders
+		} else { 
+			totalOrdersPtr = nil
+		}
+
+		finalResults = append(finalResults, &model.OrderDataForLineGraph{
+			Date:        time.Date(year, 1, 1, 0, 0, 0, 0, now.Location()).Format("2006"),
+			TotalOrders: totalOrdersPtr,
 		})
 	}
 
-	return results, cursor.Err()
+	return finalResults, cursor.Err()
+}
+
+func GetOrderDataYearly(ctx context.Context, db *database.DB) ([]*model.OrderDataForLineGraph, error) {
+	ordersCollection := db.GetCollection("order")
+	now := time.Now().UTC()
+
+	startOfYear := time.Date(now.Year(), 1, 1, 0, 0, 0, 0, now.Location())
+	endOfYear := startOfYear.AddDate(1, 0, 0)
+
+	matchStage := bson.D{
+		{Key: "$match", Value: bson.D{
+			{Key: "createdAt", Value: bson.D{
+				{Key: "$gte", Value: startOfYear},
+				{Key: "$lt", Value: endOfYear},
+			}}}}}
+
+	groupStage := bson.D{
+		{Key: "$group", Value: bson.D{
+			{Key: "_id", Value: bson.D{
+				{Key: "month", Value: bson.D{{Key: "$month", Value: "$createdAt"}}},
+			}},
+			{Key: "totalOrders", Value: bson.D{{Key: "$sum", Value: 1}}},
+		}},
+	}
+
+	sortStage := bson.D{
+		{Key: "$sort", Value: bson.D{
+			{Key: "_id.month", Value: 1},
+		}},
+	}
+
+	pipeline := mongo.Pipeline{matchStage, groupStage, sortStage}
+
+	cursor, err := ordersCollection.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	results := make(map[int]int)
+	for cursor.Next(ctx) {
+		var result struct {
+			ID          struct{ Month int } `bson:"_id"`
+			TotalOrders int                 `bson:"totalOrders"`
+		}
+
+		if err := cursor.Decode(&result); err != nil {
+			return nil, err
+		}
+
+		results[result.ID.Month] = result.TotalOrders
+	}
+
+	finalResults := make([]*model.OrderDataForLineGraph, 0)
+	months := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+	currentMonth := int(now.Month())
+
+	for i := 1; i <= 12; i++ {
+		monthName := months[i-1]
+		totalOrders := results[i]
+		var totalOrdersPtr *int
+
+		if i < currentMonth {
+			if totalOrders == 0 {
+				zero := 0
+				totalOrdersPtr = &zero
+			} else {
+				totalOrdersPtr = &totalOrders
+			}
+		} else if i == currentMonth {
+			if totalOrders == 0 {
+				zero := 0
+				totalOrdersPtr = &zero
+			} else {
+				totalOrdersPtr = &totalOrders
+			}
+		} else {
+			totalOrdersPtr = nil
+		}
+
+		finalResults = append(finalResults, &model.OrderDataForLineGraph{
+			Date:        monthName,
+			TotalOrders: totalOrdersPtr,
+		})
+	}
+
+	return finalResults, cursor.Err()
 }

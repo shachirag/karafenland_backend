@@ -209,7 +209,7 @@ type Mutation struct {
 
 type OrderDataForLineGraph struct {
 	Date        string `json:"date"`
-	TotalOrders int    `json:"totalOrders"`
+	TotalOrders *int   `json:"totalOrders,omitempty"`
 }
 
 type OrderDetail struct {
@@ -228,9 +228,9 @@ type OrderRequestInput struct {
 }
 
 type OrderSalesForLineGraph struct {
-	Date              string  `json:"date"`
-	TotalBottlesSales float64 `json:"totalBottlesSales"`
-	TotalDrinksSales  float64 `json:"totalDrinksSales"`
+	Date              string   `json:"date"`
+	TotalBottlesSales *float64 `json:"totalBottlesSales,omitempty"`
+	TotalDrinksSales  *float64 `json:"totalDrinksSales,omitempty"`
 }
 
 type Orders struct {

@@ -6,15 +6,15 @@ extend type Query {
   getOrderSales(interval: String!): [OrderSalesForLineGraph!]!
 }
 
-type OrderDataForLineGraph {
-  date: String!
-  totalOrders: Int!
-}
-
 type OrderSalesForLineGraph {
   date: String!
-  totalBottlesSales: Float!
-  totalDrinksSales: Float!
+  totalBottlesSales: Float
+  totalDrinksSales: Float
+}
+
+type OrderDataForLineGraph {
+  date: String!
+  totalOrders: Int
 }
 
 type OrderDetail {

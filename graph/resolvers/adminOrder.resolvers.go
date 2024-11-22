@@ -55,3 +55,33 @@ func (r *queryResolver) GetOrderSales(ctx context.Context, interval string) ([]*
 	}
 	return payload, nil
 }
+
+// !!! WARNING !!!
+// The code below was going to be deleted when updating resolvers. It has been copied here so you have
+// one last chance to move it out of harms way if you want. There are two reasons this happens:
+//  - When renaming or deleting a resolver the old code will be put in here. You can safely delete
+//    it when you're done.
+//  - You have helper methods in this file. Move them out to keep these resolver files clean.
+/*
+	func (r *queryResolver) GetOrderSalesYearly(ctx context.Context, interval string) ([]*model.OrderSalesForLineGraphYearly, error) {
+	payload, err := dashboard.GetOrderSalesYearly(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+func (r *queryResolver) GetOrderSalesMonthly(ctx context.Context, interval string) ([]*model.OrderSalesForLineGraphMonthly, error) {
+	payload, err := dashboard.GetOrderSalesMonthly(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+func (r *queryResolver) GetOrderSalesAll(ctx context.Context, interval string) ([]*model.OrderSalesForLineGraphAll, error) {
+	payload, err := dashboard.GetOrderSalesAll(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+*/
