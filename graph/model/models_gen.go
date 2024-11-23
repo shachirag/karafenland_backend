@@ -208,6 +208,11 @@ type Mutation struct {
 }
 
 type OrderDataForLineGraph struct {
+	Current                   *string                      `json:"current,omitempty"`
+	OrderDataForLineGraphData []*OrderDataForLineGraphData `json:"orderDataForLineGraphData"`
+}
+
+type OrderDataForLineGraphData struct {
 	Date        string `json:"date"`
 	TotalOrders *int   `json:"totalOrders,omitempty"`
 }
@@ -228,6 +233,11 @@ type OrderRequestInput struct {
 }
 
 type OrderSalesForLineGraph struct {
+	Current                    *string                       `json:"current,omitempty"`
+	OrderSalesForLineGraphData []*OrderSalesForLineGraphData `json:"orderSalesForLineGraphData"`
+}
+
+type OrderSalesForLineGraphData struct {
 	Date              string   `json:"date"`
 	TotalBottlesSales *float64 `json:"totalBottlesSales,omitempty"`
 	TotalDrinksSales  *float64 `json:"totalDrinksSales,omitempty"`
