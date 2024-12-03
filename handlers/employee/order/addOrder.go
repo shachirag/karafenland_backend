@@ -75,7 +75,7 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 	for i, bottle := range bottles {
 		quantity := data.Bottles[i].Quantity
 		itemPrice := data.Bottles[i].ItemPrice
-		
+
 		item := entity.Item{
 			ID:       primitive.NewObjectID(),
 			Quantity: int32(quantity),
@@ -192,6 +192,38 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 		_, err = db.GetCollection("employee").UpdateOne(sessCtx, counterFilter, counterEarningUpdate)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to update counter earnings")
+		}
+
+		dateStr := time.Now().UTC()
+		dateEarningsFilter := bson.M{"date": dateStr, "employeeId": employeeData.Id}
+		var dateEarnings entity.DateWiseEarningsEntity
+
+		err = db.GetCollection("dateWiseEarning").FindOne(sessCtx, dateEarningsFilter).Decode(&dateEarnings)
+		if err != nil {
+			dateEarnings = entity.DateWiseEarningsEntity{
+				Id:         primitive.NewObjectID(),
+				Date:       dateStr,
+				EmployeeId: employeeData.Id,
+				Earnings:   data.OrderPrice,
+				CreatedAt:  time.Now().UTC(),
+				UpdatedAt:  time.Now().UTC(),
+			}
+
+			_, err := db.GetCollection("dateWiseEarning").InsertOne(sessCtx, dateEarnings)
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to insert date-wise earnings")
+			}
+		} else {
+			dateEarningsUpdate := bson.M{
+				"$set": bson.M{
+					"totalEarnings": dateEarnings.Earnings + data.OrderPrice,
+				},
+			}
+
+			_, err = db.GetCollection("dateWiseEarnings").UpdateOne(sessCtx, dateEarningsFilter, dateEarningsUpdate)
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to update date-wise earnings")
+			}
 		}
 
 		return nil, nil

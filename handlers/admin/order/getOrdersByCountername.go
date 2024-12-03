@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"fmt"
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
@@ -16,7 +17,8 @@ import (
 
 func GetOrdersByCounter(ctx context.Context, db *database.DB, employeeId string, date string) (*model.OrdersByCounter, error) {
 	var (
-		orderColl = db.GetCollection("order")
+		orderColl           = db.GetCollection("order")
+		dateWiseEarningColl = db.GetCollection("dateWiseEarning")
 	)
 
 	employeeObjId, err := primitive.ObjectIDFromHex(employeeId)
@@ -36,6 +38,34 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, employeeId string,
 			return nil, gqlerror.Errorf("employee not Found")
 		}
 		return nil, gqlerror.Errorf("Failed to fetch employee")
+	}
+
+	var dateWiseEarning entity.DateWiseEarningsEntity
+	var earnings float64
+	if date != "" {
+		parsedDate, err := time.Parse("02/01/2006", date)
+		if err != nil {
+			return nil, gqlerror.Errorf("Invalid date format: %s. Expected format is DD/MM/YYYY", date)
+		}
+
+		startOfDay := parsedDate.UTC().Truncate(24 * time.Hour)
+		endOfDay := startOfDay.Add(24 * time.Hour)
+
+		dateFilter := bson.M{
+			"date": bson.M{
+				"$gte": startOfDay,
+				"$lt":  endOfDay,
+			},
+			"employeeId": employeeObjId,
+		}
+		err = dateWiseEarningColl.FindOne(ctx, dateFilter).Decode(&dateWiseEarning)
+		if err == nil {
+			earnings = dateWiseEarning.Earnings
+			fmt.Println(earnings)
+		} else if err != mongo.ErrNoDocuments {
+			fmt.Println("61", earnings)
+			return nil, gqlerror.Errorf("Failed to fetch earnings from dateWiseEarning collection" + err.Error())
+		}
 	}
 
 	filter := bson.M{
@@ -128,7 +158,7 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, employeeId string,
 
 	if len(orderData) == 0 {
 		return &model.OrdersByCounter{
-			TotalRevenue: employee.TotalEarnings,
+			TotalRevenue: earnings,
 			TotalBottles: int(totalBottles),
 			TotalDrinks:  int(totalDrinks),
 			CounterName:  counterAssigned,
@@ -139,7 +169,7 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, employeeId string,
 	}
 
 	return &model.OrdersByCounter{
-		TotalRevenue: employee.TotalEarnings,
+		TotalRevenue: earnings,
 		TotalBottles: int(totalBottles),
 		TotalDrinks:  int(totalDrinks),
 		CounterName:  counterAssigned,
