@@ -2,7 +2,6 @@ package order
 
 import (
 	"context"
-	"fmt"
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
@@ -61,9 +60,9 @@ func GetOrdersByCounter(ctx context.Context, db *database.DB, employeeId string,
 		err = dateWiseEarningColl.FindOne(ctx, dateFilter).Decode(&dateWiseEarning)
 		if err == nil {
 			earnings = dateWiseEarning.Earnings
-			fmt.Println(earnings)
+			// fmt.Println(earnings)
 		} else if err != mongo.ErrNoDocuments {
-			fmt.Println("61", earnings)
+			// fmt.Println("61", earnings)
 			return nil, gqlerror.Errorf("Failed to fetch earnings from dateWiseEarning collection" + err.Error())
 		}
 	}
