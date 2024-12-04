@@ -194,8 +194,16 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 			return nil, gqlerror.Errorf("Failed to update counter earnings")
 		}
 
+		startOfDay := time.Now().UTC().Truncate(24 * time.Hour)
+		endOfDay := startOfDay.Add(24 * time.Hour)
+
 		dateStr := time.Now().UTC()
-		dateEarningsFilter := bson.M{"date": dateStr, "employeeId": employeeData.Id}
+		dateEarningsFilter := bson.M{
+			"date": bson.M{
+				"$gte": startOfDay,
+				"$lt":  endOfDay,
+			},
+			"employeeId": employeeData.Id}
 		var dateEarnings entity.DateWiseEarningsEntity
 
 		err = db.GetCollection("dateWiseEarning").FindOne(sessCtx, dateEarningsFilter).Decode(&dateEarnings)
@@ -216,11 +224,11 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 		} else {
 			dateEarningsUpdate := bson.M{
 				"$set": bson.M{
-					"totalEarnings": dateEarnings.Earnings + data.OrderPrice,
+					"earnings": dateEarnings.Earnings + data.OrderPrice,
 				},
 			}
 
-			_, err = db.GetCollection("dateWiseEarnings").UpdateOne(sessCtx, dateEarningsFilter, dateEarningsUpdate)
+			_, err = db.GetCollection("dateWiseEarning").UpdateOne(sessCtx, dateEarningsFilter, dateEarningsUpdate)
 			if err != nil {
 				return nil, gqlerror.Errorf("Failed to update date-wise earnings")
 			}
