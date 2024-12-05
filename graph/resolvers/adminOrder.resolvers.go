@@ -55,3 +55,12 @@ func (r *queryResolver) GetOrderSales(ctx context.Context, interval string) (*mo
 	}
 	return payload, nil
 }
+
+// DeleteOrder is the resolver for the deleteOrder field.
+func (r *queryResolver) DeleteOrder(ctx context.Context, orderID string) (*model.Response, error) {
+	payload, err := order.DeleteOrder(ctx, r.DB, orderID)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}

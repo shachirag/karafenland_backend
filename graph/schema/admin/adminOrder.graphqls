@@ -4,6 +4,7 @@ extend type Query {
   getOrderDetail(id: ID!): OrderDetail!
   getOrderData(interval: String!): OrderDataForLineGraph!
   getOrderSales(interval: String!): OrderSalesForLineGraph!
+  deleteOrder(orderId: ID!): Response!
 }
 
 type OrderSalesForLineGraph {
