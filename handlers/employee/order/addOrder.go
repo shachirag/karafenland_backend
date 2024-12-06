@@ -1,15 +1,14 @@
-
 package order
 
 import (
 	"context"
-	"fmt"
 	"karafenland_backend/database"
 	"karafenland_backend/entity"
 	"karafenland_backend/graph/model"
 	"karafenland_backend/utils"
 	"time"
 
+	"github.com/aidarkhanov/nanoid"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -135,12 +134,10 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 		counterAssigned = *employeeData.CounterAssigned
 	}
 
-	currentCount, err := orderColl.CountDocuments(ctx, bson.M{})
+	orderId, err := nanoid.Generate(nanoid.DefaultAlphabet, 8)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to count documents")
+		return nil, gqlerror.Errorf("Drink not found")
 	}
-
-	orderId := fmt.Sprintf("%06d", currentCount+1)
 	id := primitive.NewObjectID()
 
 	order = entity.OrderEntity{
