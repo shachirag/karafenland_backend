@@ -1,3 +1,4 @@
+
 package order
 
 import (
@@ -72,32 +73,50 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 
 	var items []entity.Item
 
-	for i, bottle := range bottles {
-		quantity := data.Bottles[i].Quantity
-		itemPrice := data.Bottles[i].ItemPrice
+	for _, bottleData := range data.Bottles {
+		var bottle entity.BottleEntity
+		for _, b := range bottles {
+			if b.Id.Hex() == bottleData.ID {
+				bottle = b
+				break
+			}
+		}
+
+		if bottle.Id.IsZero() {
+			return nil, gqlerror.Errorf("Bottle not found")
+		}
 
 		item := entity.Item{
 			ID:       primitive.NewObjectID(),
-			Quantity: int32(quantity),
+			Quantity: int32(bottleData.Quantity),
 			Type:     "bottle",
 			BottleDetails: &entity.BottleDetails{
 				ID:   bottle.Id,
 				Name: bottle.Name,
 			},
 			ItemPrice: entity.ItemPrice{
-				TotalPrice: itemPrice,
+				TotalPrice: bottleData.ItemPrice,
 			},
 		}
 		items = append(items, item)
 	}
 
-	for i, drink := range drinks {
-		quantity := data.Drinks[i].Quantity
-		itemPrice := data.Drinks[i].ItemPrice
+	for _, drinkData := range data.Drinks {
+		var drink entity.DrinkEntity
+		for _, d := range drinks {
+			if d.Id.Hex() == drinkData.ID {
+				drink = d
+				break
+			}
+		}
+
+		if drink.Id.IsZero() {
+			return nil, gqlerror.Errorf("Drink not found")
+		}
 
 		item := entity.Item{
 			ID:       primitive.NewObjectID(),
-			Quantity: int32(quantity),
+			Quantity: int32(drinkData.Quantity),
 			Type:     "drink",
 			DrinkDetails: &entity.DrinkDetails{
 				ID:    drink.Id,
@@ -105,7 +124,7 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 				Image: drink.Image,
 			},
 			ItemPrice: entity.ItemPrice{
-				TotalPrice: itemPrice,
+				TotalPrice: drinkData.ItemPrice,
 			},
 		}
 		items = append(items, item)
